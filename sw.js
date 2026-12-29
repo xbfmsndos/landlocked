@@ -1,8 +1,9 @@
-const CACHE_NAME = 'world-countries-quiz-v33';
+const CACHE_NAME = 'world-countries-quiz-v34';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './favicon-32.png',
   './icon-180.png',
   './icon-192.png',
   './icon-512.png'
