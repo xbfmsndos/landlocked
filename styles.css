@@ -110,7 +110,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     height: 100%;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.4;
@@ -200,7 +200,7 @@
   }
   .stat-val.green { color: var(--green-dark); }
   .stat-val.timer {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     min-width: 76px;
     text-align: right;
   }
@@ -2559,7 +2559,7 @@
     overflow: visible;
   }
   .home-brand-title {
-    font-family: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+    font-family: "Plus Jakarta Sans", "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
     font-size: clamp(2.65rem, 6.2vw, 4.35rem);
     font-weight: 900;
     letter-spacing: -0.02em;
@@ -3002,7 +3002,8 @@
 
   /* Prevent iOS Safari input auto-zoom & lock visible viewport when keyboard opens */
   @media (max-width: 760px) {
-    .quiz-input {
+    .quiz-input,
+    .dir-search {
       font-size: 16px !important;
     }
     html.kb-open,
@@ -3032,7 +3033,7 @@
       font-size: 0.74rem !important;
     }
     /* Card Quizzes (Flag / Capital / Outline) */
-    body.kb-open #cardGameView {
+    body.kb-open #cardGameView:not(.hidden) {
       flex: 1 !important;
       min-height: 0 !important;
       padding: 6px 8px 8px !important;
@@ -3041,14 +3042,14 @@
       flex-direction: column !important;
       overflow: hidden !important;
     }
-    body.kb-open #cardGameView .card-main {
+    body.kb-open #cardGameView:not(.hidden) .card-main {
       flex: 1 !important;
       min-height: 0 !important;
       display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
     }
-    body.kb-open #cardGameView .prompt-card {
+    body.kb-open #cardGameView:not(.hidden) .prompt-card {
       flex: 1 !important;
       min-height: 0 !important;
       display: flex !important;
@@ -3078,7 +3079,7 @@
       display: none !important;
     }
     /* Country Blitz Map Game */
-    body.kb-open #mapGameView {
+    body.kb-open #mapGameView:not(.hidden) {
       flex: 1 !important;
       min-height: 0 !important;
       padding: 6px 8px 8px !important;
@@ -3087,23 +3088,23 @@
       flex-direction: column !important;
       overflow: hidden !important;
     }
-    body.kb-open #mapGameView .map-column {
+    body.kb-open #mapGameView:not(.hidden) .map-column {
       flex: 1 !important;
       min-height: 0 !important;
       display: flex !important;
       flex-direction: column !important;
       gap: 6px !important;
     }
-    body.kb-open #mapGameView .map-card {
+    body.kb-open #mapGameView:not(.hidden) .map-card {
       flex: 1 !important;
       min-height: 0 !important;
       height: auto !important;
     }
-    body.kb-open #mapGameView .region-bar {
+    body.kb-open #mapGameView:not(.hidden) .region-bar {
       display: none !important;
     }
     /* Daily Challenge */
-    body.kb-open #dailyView {
+    body.kb-open #dailyView:not(.hidden) {
       flex: 1 !important;
       min-height: 0 !important;
       padding: 6px 8px 8px !important;

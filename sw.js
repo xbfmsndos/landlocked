@@ -1,4 +1,4 @@
-const CACHE_NAME = 'landlocked-v35';
+const CACHE_NAME = 'landlocked-v36';
 const ASSETS = [
   './',
   './index.html',
@@ -35,7 +35,9 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === 'basic') {
+        const url = event.request.url;
+        const isFont = url.startsWith('https://fonts.googleapis.com/') || url.startsWith('https://fonts.gstatic.com/');
+        if (resp && (resp.status === 200 && (resp.type === 'basic' || isFont))) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
         }
