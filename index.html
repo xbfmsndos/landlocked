@@ -501,6 +501,7 @@
       <span class="daily-badge" id="dailyNumBadge">Daily #1</span>
       <span id="dailyDateLabel" style="font-size:0.84rem;color:var(--muted);font-weight:600;">Today</span>
       <span id="dailyStreakBadge" class="sd-badge hidden" style="color:#fde68a;background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.4);"></span>
+      <span id="dailyNextTimer" class="daily-next-pill" title="Time until next Daily Challenge">Next in --:--:--</span>
     </div>
     <div class="daily-dots" id="dailyDots"></div>
   </div>
@@ -509,7 +510,16 @@
     <div class="daily-start-overlay hidden" id="dailyStartOverlay">
       <span class="daily-badge" id="dailyStartBadge">Daily #1</span>
       <h2>Daily Challenge</h2>
-      <p class="daily-start-mix" id="dailyStartDesc">10 questions mixing Flags, Capitals, Outlines, and Pin It. Timer starts when you tap Start.</p>
+      <p class="daily-start-mix" id="dailyStartDesc">10 questions in order. Timer starts when you tap Start.</p>
+      <div class="daily-split-strip" aria-label="Question breakdown in order">
+        <div class="daily-split-step"><span class="ds-count">3&times;</span><span class="ds-label">Flags</span><span class="ds-range">Q1–3</span></div>
+        <span class="daily-split-arrow" aria-hidden="true">&rarr;</span>
+        <div class="daily-split-step"><span class="ds-count">3&times;</span><span class="ds-label">Capitals</span><span class="ds-range">Q4–6</span></div>
+        <span class="daily-split-arrow" aria-hidden="true">&rarr;</span>
+        <div class="daily-split-step"><span class="ds-count">2&times;</span><span class="ds-label">Outlines</span><span class="ds-range">Q7–8</span></div>
+        <span class="daily-split-arrow" aria-hidden="true">&rarr;</span>
+        <div class="daily-split-step"><span class="ds-count">2&times;</span><span class="ds-label">Pin It</span><span class="ds-range">Q9–10</span></div>
+      </div>
       <button type="button" class="daily-start-btn" id="dailyStartBtn">Start Daily Challenge &rarr;</button>
     </div>
     <div class="daily-stage-card" id="dailyStageCard">
@@ -560,6 +570,10 @@
   <div class="daily-result-card hidden" id="dailyResultCard">
     <h2 id="dailyResultTitle">Daily Challenge Complete!</h2>
     <p id="dailyResultSub" style="color:var(--muted);font-size:0.9rem;">Come back tomorrow for a fresh 10-question mix.</p>
+    <div class="daily-res-countdown" id="dailyResultCountdown">
+      <span class="drc-label">Next Daily in</span>
+      <span class="drc-clock" id="dailyResultTimer">--:--:--</span>
+    </div>
     <div class="daily-emoji-grid" id="dailyEmojiGrid"></div>
     <div class="modal-stats triple" style="width:100%;max-width:420px;margin-bottom:4px;">
       <div class="modal-stat"><div class="ms-label">Score</div><div class="ms-val" id="dailyResScore">0 / 10</div></div>

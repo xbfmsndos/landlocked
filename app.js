@@ -3315,6 +3315,53 @@
     view: { x: 0, y: 0, k: 1 }
   };
 
+  let dailyNextInterval = null;
+  function formatCountdownHms(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function updateDailyNextCountdown() {
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    const diff = nextMidnight - now;
+    const hms = formatCountdownHms(diff);
+    const hdrEl = document.getElementById('dailyNextTimer');
+    const resClock = document.getElementById('dailyResultTimer');
+    const resWrap = document.getElementById('dailyResultCountdown');
+    const curMeta = getTodayMeta();
+    const isNewDayReady = dailyState.dateStr && curMeta.dateStr !== dailyState.dateStr;
+
+    if (isNewDayReady) {
+      if (hdrEl) hdrEl.textContent = 'New Daily ready!';
+      if (resClock) resClock.textContent = 'Play Now →';
+      if (resWrap && !resWrap.classList.contains('ready')) {
+        resWrap.classList.add('ready');
+        const lbl = resWrap.querySelector('.drc-label');
+        if (lbl) lbl.textContent = 'New Daily';
+        resWrap.onclick = () => openDailyChallenge();
+      }
+      return;
+    }
+
+    if (hdrEl) hdrEl.textContent = 'Next in ' + hms;
+    if (resClock) resClock.textContent = hms;
+    if (resWrap && resWrap.classList.contains('ready')) {
+      resWrap.classList.remove('ready');
+      const lbl = resWrap.querySelector('.drc-label');
+      if (lbl) lbl.textContent = 'Next Daily in';
+      resWrap.onclick = null;
+    }
+  }
+  function startDailyNextCountdown() {
+    updateDailyNextCountdown();
+    if (!dailyNextInterval) {
+      dailyNextInterval = setInterval(updateDailyNextCountdown, 1000);
+    }
+  }
+
   function getTodayMeta() {
     const d = new Date();
     const y = d.getFullYear();
@@ -3582,6 +3629,7 @@
     dailyState.dayNum = meta.dayNum;
     document.getElementById('dailyNumBadge').textContent = 'Daily #' + meta.dayNum;
     document.getElementById('dailyDateLabel').textContent = meta.dateStr;
+    startDailyNextCountdown();
     const st = loadDailyStore();
     const sBadge = document.getElementById('dailyStreakBadge');
     if (st.streak && st.streak > 0) {

@@ -3562,3 +3562,109 @@
     color: #f8fafc;
     border-color: rgba(56, 189, 248, 0.55);
   }
+
+  /* =====================================================================
+     V41: DAILY NEXT-RELEASE COUNTDOWN & START-CARD QUESTION SPLIT
+     ===================================================================== */
+  .daily-next-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    white-space: nowrap;
+  }
+  .daily-res-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(9, 19, 38, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    margin: 2px 0 4px;
+  }
+  .daily-res-countdown .drc-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .daily-res-countdown .drc-clock {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+  }
+  .daily-res-countdown.ready {
+    cursor: pointer;
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.16);
+  }
+  .daily-res-countdown.ready .drc-clock {
+    color: #34d399;
+  }
+
+  .daily-split-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 6px;
+    max-width: 100%;
+  }
+  .daily-split-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 11px;
+    min-width: 74px;
+    border-radius: 12px;
+    background: rgba(20, 40, 74, 0.76);
+    border: 1px solid rgba(125, 175, 240, 0.22);
+  }
+  .daily-split-step .ds-count {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #34d399;
+    line-height: 1.1;
+  }
+  .daily-split-step .ds-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.15;
+  }
+  .daily-split-step .ds-range {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .daily-split-arrow {
+    color: rgba(148, 163, 184, 0.65);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 760px) {
+    body.kb-open #dailyNextTimer {
+      display: none !important;
+    }
+    .daily-split-step {
+      padding: 6px 8px;
+      min-width: 62px;
+    }
+    .daily-split-arrow {
+      font-size: 0.74rem;
+    }
+  }
