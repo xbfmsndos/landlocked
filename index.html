@@ -790,23 +790,38 @@
   </div>
 </div>
 
-<!-- Global Daily Leaderboard Modal -->
+<!-- Global Leaderboards Modal (Daily + All-Time Modes) -->
 <div class="modal-backdrop" id="leaderboardModal">
   <div class="modal-card lb-modal-card">
     <div class="modal-top-bar">
       <div>
-        <h2>Global Daily Leaderboard</h2>
+        <h2 id="lbModalTitle">Global Leaderboards</h2>
         <div class="daily-lb-sub" id="lbModalSub">Today's Top 50</div>
       </div>
       <button type="button" class="icon-btn modal-x-btn" id="closeLbModalBtn" aria-label="Close">&times;</button>
     </div>
-    <div class="lb-modal-controls">
+
+    <div class="auth-tabs" style="margin-bottom:10px;">
+      <button type="button" class="auth-tab active" id="lbScopeDaily">Daily Challenge</button>
+      <button type="button" class="auth-tab" id="lbScopeAllTime">All-Time Modes</button>
+    </div>
+
+    <div class="lb-modal-controls" id="lbDailyControls">
       <div class="auth-tabs" style="margin-bottom:0;flex:1;">
         <button type="button" class="auth-tab active" id="lbTabToday">Today</button>
         <button type="button" class="auth-tab" id="lbTabYesterday">Yesterday</button>
       </div>
       <button type="button" class="btn-subtle" id="lbRefreshBtn" title="Refresh standings">Refresh</button>
     </div>
+
+    <div class="lb-mode-pills hidden" id="lbAllTimeControls">
+      <button type="button" class="lb-mode-pill active" data-mode="map">Country Blitz</button>
+      <button type="button" class="lb-mode-pill" data-mode="pinit_195">Pin It</button>
+      <button type="button" class="lb-mode-pill" data-mode="flags_195">Flag Quiz</button>
+      <button type="button" class="lb-mode-pill" data-mode="capitals_195">Capital Quiz</button>
+      <button type="button" class="lb-mode-pill" data-mode="outlines_195">Outline Quiz</button>
+    </div>
+
     <div class="lb-list lb-list-tall" id="lbModalList"></div>
   </div>
 </div>

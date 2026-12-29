@@ -9,7 +9,16 @@
   let currentUser = null;
   let currentProfile = null;
   let authMode = 'signin'; // 'signin' | 'signup'
+  let lbScope = 'daily'; // 'daily' | 'alltime'
   let lbTab = 'today'; // 'today' | 'yesterday'
+  let lbMode = 'map'; // 'map' | 'pinit_195' | 'flags_195' | 'capitals_195' | 'outlines_195'
+  const ALLTIME_MODES = {
+    map: 'Country Blitz (195 UN)',
+    pinit_195: 'Pin It (195 UN)',
+    flags_195: 'Flag Quiz (195 UN)',
+    capitals_195: 'Capital Quiz (195 UN)',
+    outlines_195: 'Outline Quiz (195 UN)'
+  };
   let syncTimer = null;
   let isSyncing = false;
   let latestDailyResult = null;
@@ -196,7 +205,9 @@
     if (modal) modal.classList.remove('visible');
   }
 
-  function openLeaderboardModal(tab) {
+  function openLeaderboardModal(tab, scope) {
+    if (scope === 'daily' || scope === 'alltime') lbScope = scope;
+    else if (tab === 'today' || tab === 'yesterday') lbScope = 'daily';
     if (tab === 'today' || tab === 'yesterday') lbTab = tab;
     const modal = document.getElementById('leaderboardModal');
     if (modal) modal.classList.add('visible');
@@ -360,6 +371,114 @@
     return { submitted: false, error };
   }
 
+  function isBetterScore(scoreA, timeA, scoreB, timeB) {
+    if (scoreA > scoreB) return true;
+    if (scoreA === scoreB && timeA < timeB) return true;
+    return false;
+  }
+
+  async function submitModeBest(modeKey, score, total, timeMs, silent) {
+    if (!sb || !currentUser || !currentProfile) return;
+    if (!ALLTIME_MODES[modeKey]) return;
+    const sc = Math.max(0, Math.min(195, Math.round(Number(score) || 0)));
+    const tot = Math.round(Number(total) || 195);
+    const ms = Math.round(Number(timeMs) || 0);
+    if (tot !== 195 || ms < 1000 || ms > 7200000 || sc <= 0) return;
+
+    try {
+      const { data: existing, error: selErr } = await sb
+        .from('mode_scores')
+        .select('score, time_ms')
+        .eq('user_id', currentUser.id)
+        .eq('mode_key', modeKey)
+        .maybeSingle();
+      if (selErr) return;
+
+      if (!existing) {
+        const { error: insErr } = await sb
+          .from('mode_scores')
+          .insert({
+            user_id: currentUser.id,
+            mode_key: modeKey,
+            score: sc,
+            total: 195,
+            time_ms: ms
+          });
+        if (!insErr && !silent) toast('New personal best posted to All-Time Leaderboard!');
+      } else if (isBetterScore(sc, ms, existing.score, existing.time_ms)) {
+        const { error: updErr } = await sb
+          .from('mode_scores')
+          .update({
+            score: sc,
+            total: 195,
+            time_ms: ms
+          })
+          .eq('user_id', currentUser.id)
+          .eq('mode_key', modeKey);
+        if (!updErr && !silent) toast('Updated your All-Time Leaderboard best!');
+      }
+    } catch (e) {}
+  }
+
+  async function syncAllLocalModeBestsToCloud() {
+    if (!sb || !currentUser || !currentProfile || !window.LANDLOCKED_BRIDGE) return;
+    const prog = window.LANDLOCKED_BRIDGE.getLocalProgress();
+    const bests = (prog && prog.bests) || {};
+    const keys = Object.keys(ALLTIME_MODES);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const rec = bests[k];
+      if (!rec) continue;
+      const tot = rec.total || 195;
+      if (tot === 195 && rec.score > 0 && rec.timeMs >= 1000) {
+        await submitModeBest(k, rec.score, 195, rec.timeMs, true);
+      }
+    }
+  }
+
+  function onModeBestSaved(modeKey, score, total, timeMs) {
+    submitModeBest(modeKey, score, total, timeMs, false);
+  }
+
+  async function fetchModeLeaderboardRows(modeKey, limit) {
+    if (!sb) return { rows: [], error: 'Offline' };
+    const { data, error } = await sb
+      .from('mode_scores')
+      .select('user_id, score, total, time_ms, profiles(username, country_code)')
+      .eq('mode_key', modeKey)
+      .order('score', { ascending: false })
+      .order('time_ms', { ascending: true })
+      .limit(limit || 50);
+    if (error) return { rows: [], error: error.message };
+    return { rows: data || [], error: null };
+  }
+
+  function renderModeLeaderboardRowsHtml(rows) {
+    if (!rows || !rows.length) {
+      return '<div class="lb-empty">No scores posted for this mode yet. Finish a Full World (195) timed run while signed in to claim #1!</div>';
+    }
+    const myId = currentUser ? currentUser.id : null;
+    return rows.map((r, idx) => {
+      const rank = idx + 1;
+      const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
+      const uname = prof && prof.username ? prof.username : 'Player';
+      const flag = prof && prof.country_code ? isoToFlag(prof.country_code) : '';
+      const isMe = myId && r.user_id === myId;
+      const rankClass = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : ''));
+      return (
+        '<div class="lb-row' + (isMe ? ' is-me' : '') + '">' +
+          '<span class="lb-rank ' + rankClass + '">#' + rank + '</span>' +
+          '<span class="lb-player">' +
+            (flag ? '<span class="lb-flag">' + flag + '</span>' : '') +
+            '<span class="lb-name">' + escHtml(uname) + (isMe ? ' <em class="lb-you">(you)</em>' : '') + '</span>' +
+          '</span>' +
+          '<span class="lb-score">' + Number(r.score) + '/195</span>' +
+          '<span class="lb-time">' + escHtml(formatTimeFallback(r.time_ms)) + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
   async function fetchLeaderboardRows(dateStr, limit) {
     if (!sb) return { rows: [], error: 'Offline' };
     const { data, error } = await sb
@@ -472,20 +591,47 @@
   async function loadFullLeaderboard() {
     const listEl = document.getElementById('lbModalList');
     const subEl = document.getElementById('lbModalSub');
+    const titleEl = document.getElementById('lbModalTitle');
+    const scopeDaily = document.getElementById('lbScopeDaily');
+    const scopeAll = document.getElementById('lbScopeAllTime');
+    const dailyCtrls = document.getElementById('lbDailyControls');
+    const allCtrls = document.getElementById('lbAllTimeControls');
     const tabToday = document.getElementById('lbTabToday');
     const tabYest = document.getElementById('lbTabYesterday');
     if (!listEl) return;
+
+    const isAll = lbScope === 'alltime';
+    if (scopeDaily) scopeDaily.classList.toggle('active', !isAll);
+    if (scopeAll) scopeAll.classList.toggle('active', isAll);
+    if (dailyCtrls) dailyCtrls.classList.toggle('hidden', isAll);
+    if (allCtrls) allCtrls.classList.toggle('hidden', !isAll);
+    if (titleEl) titleEl.textContent = isAll ? 'All-Time Mode Leaderboards' : 'Global Daily Leaderboard';
+
+    if (!sb) {
+      listEl.innerHTML = '<div class="lb-empty">Connect to the internet to view Global Leaderboards.</div>';
+      return;
+    }
+
+    if (isAll) {
+      document.querySelectorAll('#lbAllTimeControls .lb-mode-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mode') === lbMode);
+      });
+      if (subEl) subEl.textContent = (ALLTIME_MODES[lbMode] || 'Full World') + ' · Top 50';
+      listEl.innerHTML = '<div class="lb-loading">Loading standings...</div>';
+      const { rows, error } = await fetchModeLeaderboardRows(lbMode, 50);
+      if (error) {
+        listEl.innerHTML = '<div class="lb-empty">Could not load leaderboard right now.</div>';
+        return;
+      }
+      listEl.innerHTML = renderModeLeaderboardRowsHtml(rows);
+      return;
+    }
 
     if (tabToday) tabToday.classList.toggle('active', lbTab === 'today');
     if (tabYest) tabYest.classList.toggle('active', lbTab === 'yesterday');
 
     const meta = getDateMetaForOffset(lbTab === 'yesterday' ? -1 : 0);
     if (subEl) subEl.textContent = 'Daily #' + meta.dayNum + ' · ' + meta.dateStr + ' · Top 50';
-
-    if (!sb) {
-      listEl.innerHTML = '<div class="lb-empty">Connect to the internet to view the Global Leaderboard.</div>';
-      return;
-    }
     listEl.innerHTML = '<div class="lb-loading">Loading standings...</div>';
     const { rows, error } = await fetchLeaderboardRows(meta.dateStr, 50);
     if (error) {
@@ -500,6 +646,7 @@
     if (currentUser && currentProfile) {
       await submitDailyScoreIfEligible(resObj);
       await syncProgressWithCloud(false);
+      await syncAllLocalModeBestsToCloud();
     }
     await renderDailyResultBoard(resObj);
   }
@@ -549,6 +696,22 @@
 
     const dailyFullLbBtn = document.getElementById('dailyLbFullBtn');
     if (dailyFullLbBtn) dailyFullLbBtn.addEventListener('click', () => openLeaderboardModal('today'));
+
+    const scopeDaily = document.getElementById('lbScopeDaily');
+    const scopeAll = document.getElementById('lbScopeAllTime');
+    if (scopeDaily) scopeDaily.addEventListener('click', () => { lbScope = 'daily'; loadFullLeaderboard(); });
+    if (scopeAll) scopeAll.addEventListener('click', () => { lbScope = 'alltime'; loadFullLeaderboard(); });
+
+    document.querySelectorAll('#lbAllTimeControls .lb-mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-mode');
+        if (m && ALLTIME_MODES[m]) {
+          lbMode = m;
+          lbScope = 'alltime';
+          loadFullLeaderboard();
+        }
+      });
+    });
 
     const tabToday = document.getElementById('lbTabToday');
     const tabYest = document.getElementById('lbTabYesterday');
@@ -773,6 +936,7 @@
   window.LANDLOCKED_CLOUD = {
     scheduleSync,
     onDailyFinished,
+    onModeBestSaved,
     renderDailyResultBoard,
     openAuthModal,
     openLeaderboardModal

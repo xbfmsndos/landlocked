@@ -274,7 +274,10 @@
       if (mode === 'map') {
         try { localStorage.setItem(LEGACY_MAP_BEST_KEY, JSON.stringify({ score, timeMs })); } catch (e) {}
       }
-      if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.scheduleSync();
+      if (window.LANDLOCKED_CLOUD) {
+        window.LANDLOCKED_CLOUD.scheduleSync();
+        window.LANDLOCKED_CLOUD.onModeBestSaved(k, score, total, timeMs);
+      }
     }
     renderActiveBest();
     renderHomeBests();
