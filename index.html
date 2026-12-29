@@ -68,10 +68,20 @@
     <button id="resetBtn" class="primary hidden">New Game</button>
   </div>
 
-  <button id="soundBtn" class="icon-btn" title="Toggle sound effects" aria-label="Toggle sound">
+  <div class="header-right-tools">
+    <button id="leaderboardBtn" class="icon-btn" title="Global Daily Leaderboard" aria-label="Global Daily Leaderboard">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+    </button>
+    <button id="accountBtn" class="account-pill-btn" title="Sign in to join Global Leaderboards & sync stats">
+      <span id="accountOnlineDot" class="account-dot hidden" aria-hidden="true"></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span id="accountBtnLabel">Sign In</span>
+    </button>
+    <button id="soundBtn" class="icon-btn" title="Toggle sound effects" aria-label="Toggle sound">
     <svg id="soundOnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
     <svg id="soundOffIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
-  </button>
+    </button>
+  </div>
 </header>
 
 <!-- HOME VIEW -->
@@ -561,6 +571,17 @@
       <button id="dailyShareBtn" class="btn-subtle hidden">Share</button>
       <button id="dailyHomeBtn">Back to Home</button>
     </div>
+    <div class="daily-lb-card hidden" id="dailyLeaderboardWrap">
+      <div class="daily-lb-head">
+        <div>
+          <div class="daily-lb-title">Global Daily Leaderboard</div>
+          <div class="daily-lb-sub" id="dailyLbSub">Today's Top 10</div>
+        </div>
+        <button type="button" id="dailyLbFullBtn" class="btn-subtle">Top 50</button>
+      </div>
+      <div class="lb-guest-cta hidden" id="dailyLbGuestCta"></div>
+      <div class="lb-list" id="dailyLbList"></div>
+    </div>
     <div class="daily-review-list" id="dailyReviewList"></div>
   </div>
 </main>
@@ -681,7 +702,118 @@
 
 <script src="./data-maps.js" defer></script>
 <script src="./data-flags.js" defer></script>
+<!-- Account & Sync Modal -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal-card auth-modal-card">
+    <div class="modal-top-bar">
+      <h2>Landlocked Account</h2>
+      <button type="button" class="icon-btn modal-x-btn" id="closeAuthModalBtn" aria-label="Close">&times;</button>
+    </div>
+
+    <div id="authMsg" class="auth-msg hidden" role="status"></div>
+
+    <!-- Signed Out: Sign In / Create Account -->
+    <div id="authSignedOutView">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabSignin">Sign In</button>
+        <button type="button" class="auth-tab" id="authTabSignup">Create Account</button>
+      </div>
+      <form id="authForm" class="auth-form">
+        <div id="authSignupExtras" class="auth-signup-extras hidden">
+          <label class="auth-field">
+            <span>Username</span>
+            <input type="text" id="authUsernameInput" maxlength="20" placeholder="e.g. atlas_ace" autocomplete="username">
+          </label>
+          <label class="auth-field">
+            <span>Country Flag (optional)</span>
+            <select id="authCountryInput">
+              <option value="">No flag</option>
+            </select>
+          </label>
+        </div>
+        <label class="auth-field">
+          <span>Email</span>
+          <input type="email" id="authEmailInput" placeholder="you@example.com" autocomplete="email" required>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input type="password" id="authPasswordInput" placeholder="At least 6 characters" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="primary auth-submit-btn" id="authSubmitBtn">Sign In</button>
+      </form>
+      <p class="auth-footnote">No account needed to play—sign in to join Global Daily Leaderboards and sync your stats across devices.</p>
+    </div>
+
+    <!-- Signed In but missing username -->
+    <div id="authSetupProfileView" class="hidden">
+      <p class="auth-footnote" style="margin-top:0;margin-bottom:12px;">Pick your leaderboard handle and optional country flag.</p>
+      <form id="setupProfileForm" class="auth-form">
+        <label class="auth-field">
+          <span>Username</span>
+          <input type="text" id="setupUsernameInput" maxlength="20" placeholder="e.g. atlas_ace" required>
+        </label>
+        <label class="auth-field">
+          <span>Country Flag (optional)</span>
+          <select id="setupCountryInput">
+            <option value="">No flag</option>
+          </select>
+        </label>
+        <button type="submit" class="primary auth-submit-btn" id="setupSaveBtn">Save &amp; Continue</button>
+      </form>
+    </div>
+
+    <!-- Signed In Profile -->
+    <div id="authSignedInView" class="hidden">
+      <div class="profile-hero">
+        <div class="profile-hero-name" id="profileBadgeTitle">Player</div>
+        <div class="profile-hero-sub" id="profileEmailSub"></div>
+        <div class="profile-sync-pill" id="profileSyncStatus">Synced across devices</div>
+      </div>
+      <form id="editProfileForm" class="auth-form">
+        <label class="auth-field">
+          <span>Username</span>
+          <input type="text" id="profileUsernameInput" maxlength="20" required>
+        </label>
+        <label class="auth-field">
+          <span>Country Flag</span>
+          <select id="profileCountryInput">
+            <option value="">No flag</option>
+          </select>
+        </label>
+        <div class="modal-actions" style="margin-top:4px;">
+          <button type="submit" class="primary" id="profileSaveBtn">Save Profile</button>
+          <button type="button" id="profileSyncNowBtn">Sync Now</button>
+          <button type="button" class="danger" id="profileSignOutBtn">Sign Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Global Daily Leaderboard Modal -->
+<div class="modal-backdrop" id="leaderboardModal">
+  <div class="modal-card lb-modal-card">
+    <div class="modal-top-bar">
+      <div>
+        <h2>Global Daily Leaderboard</h2>
+        <div class="daily-lb-sub" id="lbModalSub">Today's Top 50</div>
+      </div>
+      <button type="button" class="icon-btn modal-x-btn" id="closeLbModalBtn" aria-label="Close">&times;</button>
+    </div>
+    <div class="lb-modal-controls">
+      <div class="auth-tabs" style="margin-bottom:0;flex:1;">
+        <button type="button" class="auth-tab active" id="lbTabToday">Today</button>
+        <button type="button" class="auth-tab" id="lbTabYesterday">Yesterday</button>
+      </div>
+      <button type="button" class="btn-subtle" id="lbRefreshBtn" title="Refresh standings">Refresh</button>
+    </div>
+    <div class="lb-list lb-list-tall" id="lbModalList"></div>
+  </div>
+</div>
+
 <script src="./app.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="./supabase-client.js" defer></script>
 <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }</script>
 </body>
 </html>

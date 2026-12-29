@@ -274,6 +274,7 @@
       if (mode === 'map') {
         try { localStorage.setItem(LEGACY_MAP_BEST_KEY, JSON.stringify({ score, timeMs })); } catch (e) {}
       }
+      if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.scheduleSync();
     }
     renderActiveBest();
     renderHomeBests();
@@ -481,6 +482,7 @@
   }
   function saveMastery() {
     try { localStorage.setItem(MASTERY_KEY, JSON.stringify(masteryData)); } catch (e) {}
+    if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.scheduleSync();
   }
   function recordMastery(key, isOk) {
     if (!key) return;
@@ -3328,6 +3330,7 @@
   }
   function saveDailyStore(obj) {
     try { localStorage.setItem(DAILY_STORE_KEY, JSON.stringify(obj)); } catch (e) {}
+    if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.scheduleSync();
   }
   function getDailyHomeLabel() {
     const meta = getTodayMeta();
@@ -3541,6 +3544,7 @@
       const ans = r.type === 'capital' ? (it.p + ' (' + it.n + ')') : it.n;
       return '<div class="modal-missed-item"><div class="modal-missed-left">' + renderFlagHtml(it.f, true) + '<span>' + (i + 1) + '. ' + ans + '</span></div><span class="modal-missed-sub" style="color:' + (r.ok ? '#4ade80' : '#f87171') + ';">' + labels[r.type] + (r.ok ? ' ✓' : ' ✕') + '</span></div>';
     }).join('');
+    if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.renderDailyResultBoard(resObj);
   }
 
   function finishDailyChallenge() {
@@ -3566,6 +3570,7 @@
     saveDailyStore({ lastDate: dailyState.dateStr, streak, lastResult: resObj });
     playWinSound();
     showDailyResultCard(resObj);
+    if (window.LANDLOCKED_CLOUD) window.LANDLOCKED_CLOUD.onDailyFinished(resObj);
   }
 
   function openDailyChallenge() {
@@ -4627,6 +4632,32 @@
   initMap();
   applyTransform();
   updateMapScoreAndLists();
+  window.LANDLOCKED_BRIDGE = {
+    getLocalProgress: () => ({
+      bests: app.bests || {},
+      daily_stats: loadDailyStore(),
+      mastery: masteryData || {}
+    }),
+    applyMergedProgress: (merged) => {
+      if (merged && merged.bests) {
+        app.bests = merged.bests;
+        try { localStorage.setItem(BESTS_KEY, JSON.stringify(app.bests)); } catch (e) {}
+      }
+      if (merged && merged.mastery) {
+        masteryData = merged.mastery;
+        try { localStorage.setItem(MASTERY_KEY, JSON.stringify(masteryData)); } catch (e) {}
+      }
+      if (merged && merged.daily_stats) {
+        try { localStorage.setItem(DAILY_STORE_KEY, JSON.stringify(merged.daily_stats)); } catch (e) {}
+      }
+      renderHomeBests();
+      renderActiveBest();
+    },
+    getTodayMeta,
+    formatTime,
+    showToast
+  };
+
   if (!checkStartupChallengeLink()) {
     showHome();
   }

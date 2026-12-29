@@ -1,4 +1,4 @@
-const CACHE_NAME = 'landlocked-v37';
+const CACHE_NAME = 'landlocked-v38';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './data-maps.js',
   './data-flags.js',
   './app.js',
+  './supabase-client.js',
   './manifest.json',
   './favicon-32.png',
   './icon-180.png',
@@ -31,6 +32,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('supabase.co')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

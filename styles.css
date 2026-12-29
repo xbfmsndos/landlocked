@@ -3176,3 +3176,361 @@
       max-height: 245px;
     }
   }
+
+  /* =====================================================================
+     V38: SUPABASE ACCOUNTS, SYNC & GLOBAL DAILY LEADERBOARD
+     ===================================================================== */
+  .header-right-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .account-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: rgba(20, 40, 74, 0.82);
+    border: 1px solid rgba(125, 175, 240, 0.24);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    max-width: 170px;
+  }
+  .account-pill-btn:hover {
+    background: rgba(30, 58, 102, 0.92);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .account-pill-btn.signed-in {
+    border-color: rgba(52, 211, 153, 0.42);
+    background: rgba(16, 48, 66, 0.86);
+  }
+  .account-pill-btn #accountBtnLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+    flex-shrink: 0;
+  }
+
+  .auth-modal-card,
+  .lb-modal-card {
+    max-width: 440px;
+    text-align: left;
+  }
+  .lb-modal-card {
+    max-width: 520px;
+  }
+  .modal-top-bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-top-bar h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .modal-x-btn {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 1.25rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(9, 19, 38, 0.75);
+    border: 1px solid rgba(125, 175, 240, 0.16);
+    margin-bottom: 14px;
+  }
+  .auth-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .auth-tab.active {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(56, 189, 248, 0.22));
+    color: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.32);
+  }
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .auth-signup-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .auth-field input,
+  .auth-field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(125, 175, 240, 0.24);
+    background: rgba(9, 19, 38, 0.82);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .auth-field input:focus,
+  .auth-field select:focus {
+    border-color: #38bdf8;
+  }
+  .auth-submit-btn {
+    width: 100%;
+    padding: 11px 16px !important;
+    margin-top: 4px;
+    font-weight: 700;
+  }
+  .auth-msg {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .auth-msg.error {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.38);
+    color: #fca5a5;
+  }
+  .auth-msg.success {
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #86efac;
+  }
+  .auth-msg.info {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: #bae6fd;
+  }
+  .auth-footnote {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .profile-hero {
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(9, 19, 38, 0.65);
+    border: 1px solid rgba(125, 175, 240, 0.18);
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .profile-hero-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .profile-hero-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .profile-sync-pill {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 4px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  /* Global Daily Leaderboard */
+  .daily-lb-card {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(9, 19, 38, 0.65);
+    border: 1px solid rgba(125, 175, 240, 0.18);
+    text-align: left;
+  }
+  .daily-lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .daily-lb-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .daily-lb-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .lb-guest-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    font-size: 0.8rem;
+    color: #e0f2fe;
+    margin-bottom: 10px;
+  }
+  .lb-cta-btn {
+    padding: 6px 12px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lb-modal-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 290px;
+    overflow-y: auto;
+  }
+  .lb-list-tall {
+    max-height: 55vh;
+  }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(20, 38, 70, 0.55);
+    border: 1px solid rgba(125, 175, 240, 0.1);
+    font-size: 0.85rem;
+  }
+  .lb-row.is-me {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.48);
+  }
+  .lb-rank {
+    font-weight: 800;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-rank.gold { color: #fbbf24; }
+  .lb-rank.silver { color: #cbd5e1; }
+  .lb-rank.bronze { color: #fb923c; }
+  .lb-player {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .lb-flag {
+    font-size: 1rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .lb-name {
+    font-weight: 700;
+    color: #f8fafc;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-you {
+    font-style: normal;
+    font-size: 0.74rem;
+    color: #34d399;
+    font-weight: 600;
+  }
+  .lb-streak {
+    font-size: 0.72rem;
+    color: #fbbf24;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .lb-score {
+    font-weight: 800;
+    color: #34d399;
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-time {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-width: 58px;
+    text-align: right;
+  }
+  .lb-divider {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 2px 0;
+  }
+  .lb-empty,
+  .lb-loading {
+    text-align: center;
+    padding: 18px 10px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 760px) {
+    .account-pill-btn {
+      padding: 0 9px;
+      font-size: 0.76rem;
+      max-width: 118px;
+    }
+    body.kb-open #accountBtn,
+    body.kb-open #leaderboardBtn {
+      display: none !important;
+    }
+    .lb-guest-cta {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+  }
