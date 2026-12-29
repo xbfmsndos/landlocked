@@ -188,24 +188,24 @@
     if (preferredMode === 'signin' || preferredMode === 'signup') authMode = preferredMode;
     renderAuthModalState();
     const modal = document.getElementById('authModal');
-    if (modal) modal.classList.add('show');
+    if (modal) modal.classList.add('visible');
   }
 
   function closeAuthModal() {
     const modal = document.getElementById('authModal');
-    if (modal) modal.classList.remove('show');
+    if (modal) modal.classList.remove('visible');
   }
 
   function openLeaderboardModal(tab) {
     if (tab === 'today' || tab === 'yesterday') lbTab = tab;
     const modal = document.getElementById('leaderboardModal');
-    if (modal) modal.classList.add('show');
+    if (modal) modal.classList.add('visible');
     loadFullLeaderboard();
   }
 
   function closeLeaderboardModal() {
     const modal = document.getElementById('leaderboardModal');
-    if (modal) modal.classList.remove('show');
+    if (modal) modal.classList.remove('visible');
   }
 
   function validateUsername(raw) {
