@@ -1,7 +1,11 @@
-const CACHE_NAME = 'world-countries-quiz-v34';
+const CACHE_NAME = 'landlocked-v35';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './data-maps.js',
+  './data-flags.js',
+  './app.js',
   './manifest.json',
   './favicon-32.png',
   './icon-180.png',
@@ -30,12 +34,12 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      return fetch(event.request).then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
         }
-        return response;
+        return resp;
       }).catch(() => caches.match('./index.html'));
     })
   );
