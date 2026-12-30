@@ -180,12 +180,26 @@
       <div class="flash-card" id="flashCard">
         <div class="flash-face flash-front">
           <div class="flag-img-frame" id="flashFrontFlag"></div>
-          <span class="flash-hint">Tap flag to flip &amp; reveal name + capital</span>
+          <div class="flash-outline-frame hidden" id="flashFrontOutline">
+            <svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Country outline">
+              <path id="flashFrontOutlinePath" class="outline-shape"></path>
+            </svg>
+          </div>
+          <span class="flash-hint" id="flashFrontHint">Tap flag to flip &amp; reveal name + capital</span>
         </div>
         <div class="flash-face flash-back">
           <div class="flash-back-flag" id="flashBackFlag"></div>
-          <div class="flash-country-name" id="flashBackName"></div>
-          <div class="flash-capital-box">
+          <div class="flash-name-row">
+            <div class="flash-country-name" id="flashBackName"></div>
+            <button type="button" class="flash-pronounce-btn" id="flashPronounceBtn" title="Hear pronunciation" aria-label="Hear pronunciation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="flash-capital-box" id="flashCapitalBox">
             <div class="flash-cap-label">Capital</div>
             <div class="flash-cap-val" id="flashBackCap"></div>
           </div>

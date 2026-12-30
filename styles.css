@@ -1361,6 +1361,83 @@
     padding: 10px 20px;
     min-width: 210px;
   }
+
+  /* Outline Flashcards & Pronunciation Button */
+  .flash-outline-frame {
+    width: min(290px, 84%);
+    height: 185px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+  .flash-outline-frame svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .learn-view.is-outline-flash .flash-back-flag {
+    height: 92px;
+  }
+  .learn-view.is-outline-flash .flash-back-flag img {
+    max-width: 168px;
+    border-radius: 6px;
+  }
+  .learn-view.is-outline-flash .flash-capital-box {
+    display: none;
+  }
+  .flash-name-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .flash-pronounce-btn {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .flash-pronounce-btn svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+  }
+  .flash-pronounce-btn:hover {
+    background: var(--surface-hover, var(--surface));
+    border-color: var(--accent, #38bdf8);
+    color: var(--accent, #38bdf8);
+    transform: translateY(-1px);
+  }
+  .flash-pronounce-btn:active {
+    transform: scale(0.94);
+  }
+  .flash-pronounce-btn.loading {
+    opacity: 0.72;
+    animation: flashPronouncePulse 0.9s ease-in-out infinite;
+  }
+  .flash-pronounce-btn.playing {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+  @keyframes flashPronouncePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.92); }
+  }
+
   .flash-cap-label {
     font-size: 0.68rem;
     font-weight: 700;

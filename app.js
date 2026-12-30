@@ -558,7 +558,7 @@
       resetCardGame();
     } else if (app.view === 'directory') {
       renderDirectory();
-    } else if (app.view === 'flashcards') {
+    } else if (app.view === 'flashcards' || app.view === 'outlineFlashcards') {
       buildFlashDeck(false);
     }
   }
@@ -617,6 +617,7 @@
     cardGameView.classList.add('hidden');
     directoryView.classList.add('hidden');
     flashcardsView.classList.add('hidden');
+    if (typeof stopPronunciation === 'function') stopPronunciation();
     globeView.classList.add('hidden');
     pinItView.classList.add('hidden');
     dailyView.classList.add('hidden');
@@ -660,7 +661,7 @@
     giveUpModal.classList.remove('visible');
     streakPill.classList.add('hidden');
 
-    const isLearn = (mode === 'directory' || mode === 'flashcards' || mode === 'globe' || mode === 'mastery');
+    const isLearn = (mode === 'directory' || mode === 'flashcards' || mode === 'outlineFlashcards' || mode === 'globe' || mode === 'mastery');
     const isDaily = (mode === 'daily');
     headerStats.classList.toggle('hidden', isLearn);
     document.getElementById('headerActions').classList.toggle('hidden', isLearn || isDaily);
@@ -691,10 +692,17 @@
       renderDirectory();
       return;
     }
-    if (mode === 'flashcards') {
+    if (mode === 'flashcards' || mode === 'outlineFlashcards') {
+      flashMode = (mode === 'outlineFlashcards') ? 'outlines' : 'flags';
+      flashcardsView.classList.toggle('is-outline-flash', flashMode === 'outlines');
       flashcardsView.classList.remove('hidden');
-      headerTitle.textContent = 'Flag Flashcards';
-      headerSub.innerHTML = '<span class="offline-dot"></span> Tap Flag to Flip &bull; Study Deck';
+      if (flashMode === 'outlines') {
+        headerTitle.textContent = 'Outline Flashcards';
+        headerSub.innerHTML = '<span class="offline-dot"></span> Tap Outline to Flip &bull; Shapes &amp; Flags';
+      } else {
+        headerTitle.textContent = 'Flag Flashcards';
+        headerSub.innerHTML = '<span class="offline-dot"></span> Tap Flag to Flip &bull; Audio Study Deck';
+      }
       buildFlashDeck(false);
       return;
     }
@@ -2028,17 +2036,151 @@
   // =========================================================================
   // LEARNING 2: 3D FLIP FLASHCARDS
   // =========================================================================
+  let flashMode = 'flags'; // 'flags' | 'outlines'
   let flashContinent = 'All';
   let flashDeck = [];
   let flashIdx = 0;
   const flashScene = document.getElementById('flashScene');
   const flashCard = document.getElementById('flashCard');
   const flashFrontFlag = document.getElementById('flashFrontFlag');
+  const flashFrontOutline = document.getElementById('flashFrontOutline');
+  const flashFrontOutlinePath = document.getElementById('flashFrontOutlinePath');
+  const flashFrontHint = document.getElementById('flashFrontHint');
   const flashBackFlag = document.getElementById('flashBackFlag');
   const flashBackName = document.getElementById('flashBackName');
   const flashBackCap = document.getElementById('flashBackCap');
   const flashBackMeta = document.getElementById('flashBackMeta');
   const flashCounter = document.getElementById('flashCounter');
+  const flashPronounceBtn = document.getElementById('flashPronounceBtn');
+
+  // --- BRITISH ENGLISH ORUS PRONUNCIATION ENGINE (Lazy-loaded audio sprite) ---
+  const pronState = {
+    ctx: null,
+    buffer: null,
+    map: null,
+    loadPromise: null,
+    activeSource: null,
+    activeTimer: null
+  };
+  const FALLBACK_PHONETIC = {
+    '296': 'Kiribas',
+    '426': 'Le-soo-too',
+    '212': 'Dom-in-ee-ka',
+    '662': 'Saint Loo-sha',
+    '562': 'Nee-zhair',
+    '384': 'Coat dee-vwahr',
+    '531': 'Kyoo-ra-sow',
+    '678': 'Sow To-may and Prin-see-pay'
+  };
+
+  function stopPronunciation() {
+    if (pronState.activeTimer) {
+      clearTimeout(pronState.activeTimer);
+      pronState.activeTimer = null;
+    }
+    if (pronState.activeSource) {
+      try { pronState.activeSource.stop(); } catch (_) {}
+      pronState.activeSource = null;
+    }
+    if (typeof window.speechSynthesis !== 'undefined') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    if (flashPronounceBtn) {
+      flashPronounceBtn.classList.remove('playing', 'loading');
+    }
+  }
+
+  async function ensurePronunciationLoaded() {
+    if (pronState.buffer && pronState.map) return true;
+    if (!pronState.loadPromise) {
+      pronState.loadPromise = (async () => {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error('No WebAudio');
+        if (!pronState.ctx) pronState.ctx = new AudioCtx();
+        const [mapRes, audioRes] = await Promise.all([
+          fetch('pronunciations-orus.json'),
+          fetch('pronunciations-orus.mp3')
+        ]);
+        if (!mapRes.ok || !audioRes.ok) throw new Error('Audio assets unavailable');
+        const [mapData, arrBuf] = await Promise.all([mapRes.json(), audioRes.arrayBuffer()]);
+        const decoded = await pronState.ctx.decodeAudioData(arrBuf);
+        pronState.map = mapData;
+        pronState.buffer = decoded;
+        return true;
+      })().catch((err) => {
+        pronState.loadPromise = null;
+        throw err;
+      });
+    }
+    return pronState.loadPromise;
+  }
+
+  async function playCountryPronunciation(item) {
+    if (!item) return;
+    stopPronunciation();
+    if (!flashPronounceBtn) return;
+
+    // Create/resume AudioContext synchronously inside click gesture for iOS Safari
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx && !pronState.ctx) {
+      try { pronState.ctx = new AudioCtx(); } catch (_) {}
+    }
+    if (pronState.ctx && pronState.ctx.state === 'suspended') {
+      try { pronState.ctx.resume(); } catch (_) {}
+    }
+
+    if (!pronState.buffer) {
+      flashPronounceBtn.classList.add('loading');
+    }
+    try {
+      await ensurePronunciationLoaded();
+      const range = pronState.map && pronState.map[item.k];
+      if (!range || !pronState.buffer || !pronState.ctx) throw new Error('Missing clip');
+      if (pronState.ctx.state === 'suspended') await pronState.ctx.resume();
+      const [startSec, endSec] = range;
+      const dur = Math.max(0.15, endSec - startSec);
+      const src = pronState.ctx.createBufferSource();
+      src.buffer = pronState.buffer;
+      src.connect(pronState.ctx.destination);
+      pronState.activeSource = src;
+      flashPronounceBtn.classList.remove('loading');
+      flashPronounceBtn.classList.add('playing');
+      src.onended = () => {
+        if (pronState.activeSource === src) {
+          pronState.activeSource = null;
+          flashPronounceBtn.classList.remove('playing');
+        }
+      };
+      src.start(0, startSec, dur);
+      pronState.activeTimer = setTimeout(() => {
+        if (pronState.activeSource === src) {
+          pronState.activeSource = null;
+          flashPronounceBtn.classList.remove('playing');
+        }
+      }, Math.ceil(dur * 1000) + 180);
+    } catch (_) {
+      flashPronounceBtn.classList.remove('loading');
+      // Graceful offline fallback using browser speech synthesis
+      if (typeof window.speechSynthesis !== 'undefined') {
+        const spoken = FALLBACK_PHONETIC[item.k] || item.n;
+        const utt = new SpeechSynthesisUtterance(spoken);
+        utt.lang = 'en-GB';
+        utt.rate = 0.92;
+        flashPronounceBtn.classList.add('playing');
+        utt.onend = () => flashPronounceBtn.classList.remove('playing');
+        utt.onerror = () => flashPronounceBtn.classList.remove('playing');
+        window.speechSynthesis.speak(utt);
+      }
+    }
+  }
+
+  if (flashPronounceBtn) {
+    flashPronounceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (flashDeck.length === 0) return;
+      playCountryPronunciation(flashDeck[flashIdx]);
+    });
+  }
 
   document.getElementById('flashContPills').addEventListener('click', (e) => {
     const btn = e.target.closest('.cont-pill');
@@ -2061,16 +2203,32 @@
   }
 
   function renderFlashcard() {
+    stopPronunciation();
     flashCard.classList.remove('flipped');
+    const isOutlines = (flashMode === 'outlines');
+    flashFrontFlag.classList.toggle('hidden', isOutlines);
+    flashFrontOutline.classList.toggle('hidden', !isOutlines);
+    if (flashFrontHint) {
+      flashFrontHint.textContent = isOutlines
+        ? 'Tap outline to flip & reveal flag + name'
+        : 'Tap flag to flip & reveal name + capital';
+    }
     if (flashDeck.length === 0) {
       flashFrontFlag.innerHTML = '';
+      if (flashFrontOutlinePath) flashFrontOutlinePath.setAttribute('d', '');
       flashBackName.textContent = 'No cards';
       flashBackCap.textContent = '—';
       flashCounter.textContent = '0 / 0';
+      if (flashPronounceBtn) flashPronounceBtn.classList.add('hidden');
       return;
     }
+    if (flashPronounceBtn) flashPronounceBtn.classList.remove('hidden');
     const it = flashDeck[flashIdx];
-    flashFrontFlag.innerHTML = '<img src="' + it.f + '" alt="Flag">';
+    if (isOutlines) {
+      flashFrontOutlinePath.setAttribute('d', it.o || '');
+    } else {
+      flashFrontFlag.innerHTML = '<img src="' + it.f + '" alt="Flag">';
+    }
     flashBackFlag.innerHTML = '<img' + (it.k === '524' ? ' class="flag-nonrect"' : '') + ' src="' + it.f + '" alt="' + it.n + '">';
     flashBackName.textContent = it.n;
     flashBackCap.textContent = it.p;
@@ -2080,6 +2238,7 @@
 
   function flipFlashcard() {
     if (flashDeck.length === 0) return;
+    stopPronunciation();
     flashCard.classList.toggle('flipped');
   }
   function stepFlashcard(delta) {
@@ -2093,13 +2252,6 @@
   document.getElementById('flashPrevBtn').addEventListener('click', () => stepFlashcard(-1));
   document.getElementById('flashNextBtn').addEventListener('click', () => stepFlashcard(1));
   document.getElementById('flashShuffleBtn').addEventListener('click', () => buildFlashDeck(true));
-
-  document.addEventListener('keydown', (e) => {
-    if (app.view !== 'flashcards') return;
-    if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); stepFlashcard(1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFlashcard(-1); }
-  });
 
   // =========================================================================
   // LEARNING 3: INTERACTIVE 3D GLOBE (100% OFFLINE 1:10m SHARED-ARC SPHERE)
@@ -4277,7 +4429,7 @@
   // KEYBOARD SHORTCUTS (FLASHCARDS) & MOBILE KEYBOARD FIT & CHALLENGE LINK PARSER
   // =========================================================================
   document.addEventListener('keydown', (e) => {
-    if (app.view !== 'flashcards') return;
+    if (app.view !== 'flashcards' && app.view !== 'outlineFlashcards') return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.code === 'Space') {
@@ -4293,6 +4445,9 @@
     } else if (e.key === 's' || e.key === 'S') {
       e.preventDefault();
       buildFlashDeck(true);
+    } else if ((e.key === 'p' || e.key === 'P') && flashCard.classList.contains('flipped') && flashDeck.length > 0) {
+      e.preventDefault();
+      playCountryPronunciation(flashDeck[flashIdx]);
     }
   });
 
@@ -4441,7 +4596,11 @@
     </svg>`,
     flashcards: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
       <g transform="rotate(-10 42 48)"><rect x="16" y="20" width="52" height="60" rx="12" fill="#2563eb"/><rect x="24" y="30" width="24" height="4" rx="2" fill="#bae6fd" opacity="0.7"/></g>
-      <g transform="rotate(7 54 52)"><rect x="28" y="22" width="52" height="60" rx="12" fill="#ec4899"/><rect x="36" y="32" width="36" height="22" rx="6" fill="#fff1f2" opacity="0.92"/><circle cx="54" cy="43" r="6.5" fill="#fbbf24"/><rect x="38" y="62" width="32" height="4.5" rx="2.25" fill="#fbcfe8"/></g>
+      <g transform="rotate(7 54 52)"><rect x="28" y="22" width="52" height="60" rx="12" fill="#ec4899"/><rect x="36" y="32" width="36" height="22" rx="5" fill="#fff1f2" opacity="0.94"/><rect x="36" y="32" width="12" height="22" rx="3" fill="#38bdf8"/><rect x="60" y="32" width="12" height="22" rx="3" fill="#fb7185"/><circle cx="54" cy="43" r="4.5" fill="#fbbf24"/><rect x="38" y="62" width="32" height="4.5" rx="2.25" fill="#fbcfe8"/></g>
+    </svg>`,
+    outlineFlashcards: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <g transform="rotate(-10 42 48)"><rect x="16" y="20" width="52" height="60" rx="12" fill="#312e81"/><rect x="24" y="30" width="24" height="4" rx="2" fill="#a5b4fc" opacity="0.65"/></g>
+      <g transform="rotate(7 54 52)"><rect x="28" y="22" width="52" height="60" rx="12" fill="#6366f1"/><rect x="35" y="30" width="38" height="28" rx="6" fill="#eef2ff" opacity="0.94"/><path d="M45 36l8-3 9 5-2 7 4 5-8 4-9-2-4-7 2-9z" fill="#4f46e5" stroke="#312e81" stroke-width="1.5" stroke-linejoin="round"/><rect x="38" y="64" width="32" height="4.5" rx="2.25" fill="#c7d2fe"/></g>
     </svg>`,
     globe: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
       <defs><radialGradient id="cfGSphere" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs>
@@ -4473,7 +4632,8 @@
     ],
     learn: [
       { id: 'directory', name: 'Countries List', staticBest: '245 entries', desc: 'Browse countries, flags & capitals.', glow: '#38bdf8', cta: 'Open' },
-      { id: 'flashcards', name: 'Flashcards', staticBest: 'Flip & study', desc: 'Study flags and capitals.', glow: '#f472b6', cta: 'Open' },
+      { id: 'flashcards', name: 'Flag Flashcards', staticBest: 'Flip & study', desc: 'Study flags, capitals & audio.', glow: '#f472b6', cta: 'Open' },
+      { id: 'outlineFlashcards', name: 'Outline Flashcards', staticBest: 'Flip & study', desc: 'Study country shapes & flags.', glow: '#818cf8', cta: 'Open' },
       { id: 'globe', name: '3D Globe', staticBest: 'Interactive', desc: 'Explore the world in 3D.', glow: '#22c55e', cta: 'Open' },
       { id: 'mastery', name: 'Mastery Map', bestId: 'homeBestMastery', desc: 'Track your progress in 3D.', glow: '#f59e0b', cta: 'Open' }
     ]
