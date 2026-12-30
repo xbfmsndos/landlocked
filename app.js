@@ -2202,8 +2202,37 @@
     renderFlashcard();
   }
 
+  let flashBackTimer = null;
+  let flashPendingBack = null;
+
+  function applyFlashBack(it) {
+    if (flashBackTimer) {
+      clearTimeout(flashBackTimer);
+      flashBackTimer = null;
+    }
+    flashPendingBack = null;
+    if (!it) {
+      flashBackFlag.innerHTML = '';
+      flashBackName.textContent = 'No cards';
+      flashBackCap.textContent = '—';
+      flashBackMeta.textContent = '';
+      if (flashPronounceBtn) flashPronounceBtn.classList.add('hidden');
+      return;
+    }
+    if (flashPronounceBtn) flashPronounceBtn.classList.remove('hidden');
+    flashBackFlag.innerHTML = '<img' + (it.k === '524' ? ' class="flag-nonrect"' : '') + ' src="' + it.f + '" alt="' + it.n + '">';
+    flashBackName.textContent = it.n;
+    flashBackCap.textContent = it.p;
+    flashBackMeta.textContent = it.g + (it.c ? ' • Country' : ' • Territory');
+  }
+
   function renderFlashcard() {
     stopPronunciation();
+    if (flashBackTimer) {
+      clearTimeout(flashBackTimer);
+      flashBackTimer = null;
+    }
+    const wasFlipped = flashCard.classList.contains('flipped');
     flashCard.classList.remove('flipped');
     const isOutlines = (flashMode === 'outlines');
     flashFrontFlag.classList.toggle('hidden', isOutlines);
@@ -2216,29 +2245,35 @@
     if (flashDeck.length === 0) {
       flashFrontFlag.innerHTML = '';
       if (flashFrontOutlinePath) flashFrontOutlinePath.setAttribute('d', '');
-      flashBackName.textContent = 'No cards';
-      flashBackCap.textContent = '—';
       flashCounter.textContent = '0 / 0';
-      if (flashPronounceBtn) flashPronounceBtn.classList.add('hidden');
+      applyFlashBack(null);
       return;
     }
-    if (flashPronounceBtn) flashPronounceBtn.classList.remove('hidden');
     const it = flashDeck[flashIdx];
     if (isOutlines) {
       flashFrontOutlinePath.setAttribute('d', it.o || '');
     } else {
       flashFrontFlag.innerHTML = '<img src="' + it.f + '" alt="Flag">';
     }
-    flashBackFlag.innerHTML = '<img' + (it.k === '524' ? ' class="flag-nonrect"' : '') + ' src="' + it.f + '" alt="' + it.n + '">';
-    flashBackName.textContent = it.n;
-    flashBackCap.textContent = it.p;
-    flashBackMeta.textContent = it.g + (it.c ? ' • Country' : ' • Territory');
     flashCounter.textContent = (flashIdx + 1) + ' / ' + flashDeck.length;
+
+    if (wasFlipped) {
+      // Wait until the 0.52s flip crosses 90deg so the next answer never peeks during the turn
+      flashPendingBack = it;
+      flashBackTimer = setTimeout(() => {
+        applyFlashBack(flashPendingBack);
+      }, 270);
+    } else {
+      applyFlashBack(it);
+    }
   }
 
   function flipFlashcard() {
     if (flashDeck.length === 0) return;
     stopPronunciation();
+    if (flashPendingBack) {
+      applyFlashBack(flashPendingBack);
+    }
     flashCard.classList.toggle('flipped');
   }
   function stepFlashcard(delta) {

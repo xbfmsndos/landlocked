@@ -1,4 +1,4 @@
-const CACHE_NAME = 'landlocked-v44';
+const CACHE_NAME = 'landlocked-v45';
 const ASSETS = [
   './',
   './index.html',
