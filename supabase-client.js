@@ -112,6 +112,55 @@
     ['VE','Venezuela'],['VN','Vietnam'],['YE','Yemen'],['ZM','Zambia'],['ZW','Zimbabwe']
   ];
 
+  const ISO2_DATA_NAME_ALIASES = {
+    BS: 'The Bahamas',
+    CG: 'Republic of the Congo',
+    CD: 'Democratic Republic of the Congo',
+    GM: 'The Gambia',
+    FM: 'Federated States of Micronesia',
+    MM: 'Myanmar (Burma)',
+    PS: 'State of Palestine'
+  };
+  let iso2FlagUriCache = null;
+
+  function getIso2FlagUri(code) {
+    if (!code || typeof code !== 'string') return '';
+    const c = code.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(c)) return '';
+    if (!iso2FlagUriCache) {
+      iso2FlagUriCache = Object.create(null);
+      const list = (typeof window !== 'undefined' && Array.isArray(window.LANDLOCKED_QUIZ_ITEMS))
+        ? window.LANDLOCKED_QUIZ_ITEMS
+        : [];
+      if (list.length) {
+        const byName = Object.create(null);
+        for (let i = 0; i < list.length; i++) {
+          if (list[i] && list[i].n && list[i].f) {
+            byName[list[i].n.toLowerCase()] = list[i].f;
+          }
+        }
+        for (let i = 0; i < ISO2_COUNTRIES.length; i++) {
+          const [iso, nm] = ISO2_COUNTRIES[i];
+          const target = (ISO2_DATA_NAME_ALIASES[iso] || nm).toLowerCase();
+          if (byName[target]) iso2FlagUriCache[iso] = byName[target];
+        }
+      }
+    }
+    return iso2FlagUriCache[c] || '';
+  }
+
+  function isoToFlagHtml(code) {
+    if (!code || typeof code !== 'string') return '';
+    const c = code.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(c)) return '';
+    const uri = getIso2FlagUri(c);
+    if (uri) {
+      return '<img class="user-flag-img" src="' + uri + '" alt="' + c + '" title="' + c + '" decoding="async">';
+    }
+    const emoji = isoToFlag(c);
+    return emoji ? escHtml(emoji) : '';
+  }
+
   function populateCountrySelect(selectEl) {
     if (!selectEl || selectEl.options.length > 1) return;
     const frag = document.createDocumentFragment();
@@ -142,8 +191,8 @@
     const dot = document.getElementById('accountOnlineDot');
     if (!btn || !label) return;
     if (currentUser && currentProfile) {
-      const flag = isoToFlag(currentProfile.country_code);
-      label.textContent = (flag ? flag + ' ' : '') + currentProfile.username;
+      const flagHtml = isoToFlagHtml(currentProfile.country_code);
+      label.innerHTML = (flagHtml ? flagHtml : '') + '<span class="account-uname">' + escHtml(currentProfile.username) + '</span>';
       btn.classList.add('signed-in');
       if (dot) dot.classList.remove('hidden');
       btn.title = 'Account & Sync (' + currentProfile.username + ')';
@@ -187,8 +236,9 @@
       setupProfileView.classList.remove('hidden');
     } else {
       signedInView.classList.remove('hidden');
-      document.getElementById('profileBadgeTitle').textContent =
-        (isoToFlag(currentProfile.country_code) ? isoToFlag(currentProfile.country_code) + ' ' : '') + currentProfile.username;
+      const badgeFlagHtml = isoToFlagHtml(currentProfile.country_code);
+      document.getElementById('profileBadgeTitle').innerHTML =
+        (badgeFlagHtml ? badgeFlagHtml : '') + '<span>' + escHtml(currentProfile.username) + '</span>';
       document.getElementById('profileEmailSub').textContent = currentUser.email || '';
       document.getElementById('profileUsernameInput').value = currentProfile.username || '';
       document.getElementById('profileCountryInput').value = currentProfile.country_code || '';
@@ -464,7 +514,7 @@
       const rank = idx + 1;
       const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
       const uname = prof && prof.username ? prof.username : 'Player';
-      const flag = prof && prof.country_code ? isoToFlag(prof.country_code) : '';
+      const flag = prof && prof.country_code ? isoToFlagHtml(prof.country_code) : '';
       const isMe = myId && r.user_id === myId;
       const rankClass = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : ''));
       return (
@@ -507,7 +557,7 @@
       const rank = idx + 1;
       const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
       const uname = prof && prof.username ? prof.username : 'Player';
-      const flag = prof && prof.country_code ? isoToFlag(prof.country_code) : '';
+      const flag = prof && prof.country_code ? isoToFlagHtml(prof.country_code) : '';
       const isMe = myId && r.user_id === myId;
       const rankClass = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : ''));
       const streakHtml = r.streak >= 2 ? '<span class="lb-streak" title="Daily streak">🔥' + Number(r.streak) + '</span>' : '';
@@ -529,7 +579,7 @@
       const r = rows[myIndex];
       const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
       const uname = prof && prof.username ? prof.username : 'You';
-      const flag = prof && prof.country_code ? isoToFlag(prof.country_code) : '';
+      const flag = prof && prof.country_code ? isoToFlagHtml(prof.country_code) : '';
       htmlRows.push(
         '<div class="lb-divider">···</div>' +
         '<div class="lb-row is-me">' +
