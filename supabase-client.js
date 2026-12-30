@@ -658,6 +658,18 @@
       await ensurePendingProfileCreated();
     }
     updateHeaderAccountBtn();
+    if (!currentProfile) {
+      const setupInput = document.getElementById('setupUsernameInput');
+      if (setupInput && !setupInput.value) {
+        const meta = user.user_metadata || {};
+        const raw = (meta.preferred_username || meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : '') || '');
+        const cleaned = raw.replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 18);
+        if (cleaned.length >= 3) setupInput.value = cleaned;
+      }
+      openAuthModal();
+      setAuthMessage('Welcome! Pick a username for the Global Leaderboards.', 'info');
+      return;
+    }
     if (currentProfile) {
       await syncProgressWithCloud(false);
       // If user already completed today's Daily Challenge locally, post it!
@@ -719,6 +731,23 @@
     if (tabToday) tabToday.addEventListener('click', () => { lbTab = 'today'; loadFullLeaderboard(); });
     if (tabYest) tabYest.addEventListener('click', () => { lbTab = 'yesterday'; loadFullLeaderboard(); });
     if (lbRefresh) lbRefresh.addEventListener('click', () => loadFullLeaderboard());
+
+    const googleBtn = document.getElementById('googleSignInBtn');
+    if (googleBtn) {
+      googleBtn.addEventListener('click', async () => {
+        if (!sb) { setAuthMessage('Cloud service is offline. Try again in a moment.', 'error'); return; }
+        googleBtn.disabled = true;
+        setAuthMessage('Redirecting to Google...', 'info');
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + '/' }
+        });
+        if (error) {
+          googleBtn.disabled = false;
+          setAuthMessage(error.message || 'Could not start Google sign-in.', 'error');
+        }
+      });
+    }
 
     const tabSignin = document.getElementById('authTabSignin');
     const tabSignup = document.getElementById('authTabSignup');
