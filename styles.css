@@ -3715,3 +3715,33 @@
     height: 1px;
     background: rgba(125, 175, 240, 0.18);
   }
+
+  /* V43: Minimalist Bug Report Modal */
+  .bug-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .auth-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(125, 175, 240, 0.24);
+    background: rgba(9, 19, 38, 0.82);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.45;
+    resize: vertical;
+    min-height: 96px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .auth-field textarea:focus {
+    border-color: #38bdf8;
+  }
+  @media (max-width: 760px) {
+    body.kb-open #bugReportBtn {
+      display: none !important;
+    }
+  }

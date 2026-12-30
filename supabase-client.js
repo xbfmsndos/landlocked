@@ -4,6 +4,8 @@
   const SUPABASE_URL = 'https://qsjiciuvkpdzxoohlppf.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_OCAl9s_xmPVNdJ9xbUysYA_lOzL74uk';
   const PENDING_PROFILE_KEY = 'landlocked_pending_profile_v1';
+  const WEB3FORMS_ACCESS_KEY = 'f3e4e423-c30b-4cd5-9342-0ae93edbc8fa';
+  let bugCategory = 'Bug';
 
   let sb = null;
   let currentUser = null;
@@ -925,8 +927,132 @@
     }
   }
 
+  function setBugMsg(msg, type) {
+    const el = document.getElementById('bugMsg');
+    if (!el) return;
+    if (!msg) {
+      el.textContent = '';
+      el.className = 'auth-msg hidden';
+      return;
+    }
+    el.textContent = msg;
+    el.className = 'auth-msg ' + (type || 'info');
+  }
+
+  function detectActiveScreen() {
+    const views = [
+      ['homeView', 'Home'],
+      ['dailyView', 'Daily Challenge'],
+      ['mapGameView', 'Country Blitz'],
+      ['cardGameView', 'Card Quiz (Flag/Capital/Outline)'],
+      ['pinGameView', 'Pin It'],
+      ['directoryView', 'Countries List'],
+      ['flashcardsView', 'Flashcards'],
+      ['globeView', '3D Globe'],
+      ['masteryView', 'Mastery Map']
+    ];
+    for (let i = 0; i < views.length; i++) {
+      const el = document.getElementById(views[i][0]);
+      if (el && !el.classList.contains('hidden')) return views[i][1];
+    }
+    return 'Unknown';
+  }
+
+  function openBugModal() {
+    setBugMsg('', '');
+    const modal = document.getElementById('bugReportModal');
+    if (modal) modal.classList.add('visible');
+  }
+
+  function closeBugModal() {
+    const modal = document.getElementById('bugReportModal');
+    if (modal) modal.classList.remove('visible');
+  }
+
+  function wireBugReportEvents() {
+    const btn = document.getElementById('bugReportBtn');
+    const closeBtn = document.getElementById('closeBugModalBtn');
+    const backdrop = document.getElementById('bugReportModal');
+    const form = document.getElementById('bugReportForm');
+
+    if (btn) btn.addEventListener('click', openBugModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeBugModal);
+    if (backdrop) backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeBugModal(); });
+
+    document.querySelectorAll('#bugCatRow .lb-mode-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        bugCategory = pill.getAttribute('data-cat') || 'Bug';
+        document.querySelectorAll('#bugCatRow .lb-mode-pill').forEach(p => {
+          p.classList.toggle('active', p === pill);
+        });
+      });
+    });
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const bot = document.getElementById('bugBotcheck');
+        if (bot && bot.checked) return;
+
+        const msgInput = document.getElementById('bugMessageInput');
+        const emailInput = document.getElementById('bugEmailInput');
+        const submitBtn = document.getElementById('bugSubmitBtn');
+        const text = (msgInput ? msgInput.value : '').trim();
+        const replyEmail = (emailInput ? emailInput.value : '').trim();
+
+        if (!text) {
+          setBugMsg('Please type a short description before sending.', 'error');
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        setBugMsg('Sending report...', 'info');
+
+        try {
+          const payload = {
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: '[Landlocked ' + bugCategory + '] New player report',
+            from_name: 'Landlocked App',
+            category: bugCategory,
+            message: text,
+            reply_to_email: replyEmail || 'Not provided',
+            player: currentProfile ? ('@' + currentProfile.username) : 'Guest',
+            active_screen: detectActiveScreen(),
+            viewport: window.innerWidth + 'x' + window.innerHeight,
+            app_version: 'v43',
+            user_agent: navigator.userAgent
+          };
+          if (replyEmail) payload.replyto = replyEmail;
+
+          const resp = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data && data.success) {
+            setBugMsg('Thanks! Your report has been sent.', 'success');
+            if (msgInput) msgInput.value = '';
+            toast('Bug report sent — thank you!');
+            setTimeout(() => { closeBugModal(); }, 1100);
+          } else {
+            setBugMsg((data && data.message) || 'Could not send report. Please try again.', 'error');
+          }
+        } catch (err) {
+          setBugMsg('Network error — check your connection and try again.', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+  }
+
   async function initCloud() {
     wireDomEvents();
+    wireBugReportEvents();
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       return;
     }
