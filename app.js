@@ -2052,15 +2052,17 @@
   const flashBackMeta = document.getElementById('flashBackMeta');
   const flashCounter = document.getElementById('flashCounter');
   const flashPronounceBtn = document.getElementById('flashPronounceBtn');
+  const flashCapPronounceBtn = document.getElementById('flashCapPronounceBtn');
 
-  // --- BRITISH ENGLISH ORUS PRONUNCIATION ENGINE (Lazy-loaded audio sprite) ---
+  // --- BRITISH ENGLISH ORUS PRONUNCIATION ENGINE (Lazy-loaded country & capital sprites) ---
   const pronState = {
     ctx: null,
-    buffer: null,
-    map: null,
-    loadPromise: null,
     activeSource: null,
-    activeTimer: null
+    activeTimer: null,
+    banks: {
+      country: { json: 'pronunciations-orus.json', mp3: 'pronunciations-orus.mp3', buffer: null, map: null, loadPromise: null },
+      capital: { json: 'capitals-orus.json', mp3: 'capitals-orus.mp3', buffer: null, map: null, loadPromise: null }
+    }
   };
   const FALLBACK_PHONETIC = {
     '296': 'Kiribas',
@@ -2085,40 +2087,43 @@
     if (typeof window.speechSynthesis !== 'undefined') {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
-    if (flashPronounceBtn) {
-      flashPronounceBtn.classList.remove('playing', 'loading');
-    }
+    if (flashPronounceBtn) flashPronounceBtn.classList.remove('playing', 'loading');
+    if (flashCapPronounceBtn) flashCapPronounceBtn.classList.remove('playing', 'loading');
   }
 
-  async function ensurePronunciationLoaded() {
-    if (pronState.buffer && pronState.map) return true;
-    if (!pronState.loadPromise) {
-      pronState.loadPromise = (async () => {
+  async function ensurePronunciationLoaded(kind) {
+    const bank = pronState.banks[kind];
+    if (!bank) throw new Error('Unknown audio bank');
+    if (bank.buffer && bank.map) return bank;
+    if (!bank.loadPromise) {
+      bank.loadPromise = (async () => {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) throw new Error('No WebAudio');
         if (!pronState.ctx) pronState.ctx = new AudioCtx();
         const [mapRes, audioRes] = await Promise.all([
-          fetch('pronunciations-orus.json'),
-          fetch('pronunciations-orus.mp3')
+          fetch(bank.json),
+          fetch(bank.mp3)
         ]);
         if (!mapRes.ok || !audioRes.ok) throw new Error('Audio assets unavailable');
         const [mapData, arrBuf] = await Promise.all([mapRes.json(), audioRes.arrayBuffer()]);
         const decoded = await pronState.ctx.decodeAudioData(arrBuf);
-        pronState.map = mapData;
-        pronState.buffer = decoded;
-        return true;
+        bank.map = mapData;
+        bank.buffer = decoded;
+        return bank;
       })().catch((err) => {
-        pronState.loadPromise = null;
+        bank.loadPromise = null;
         throw err;
       });
     }
-    return pronState.loadPromise;
+    return bank.loadPromise;
   }
 
-  async function playCountryPronunciation(item) {
+  async function playFlashPronunciation(item, kind) {
     if (!item) return;
     stopPronunciation();
-    if (!flashPronounceBtn) return;
+    const btn = (kind === 'capital') ? flashCapPronounceBtn : flashPronounceBtn;
+    const bank = pronState.banks[kind];
+    if (!btn || !bank) return;
 
     // Create/resume AudioContext synchronously inside click gesture for iOS Safari
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2129,49 +2134,55 @@
       try { pronState.ctx.resume(); } catch (_) {}
     }
 
-    if (!pronState.buffer) {
-      flashPronounceBtn.classList.add('loading');
+    if (!bank.buffer) {
+      btn.classList.add('loading');
     }
     try {
-      await ensurePronunciationLoaded();
-      const range = pronState.map && pronState.map[item.k];
-      if (!range || !pronState.buffer || !pronState.ctx) throw new Error('Missing clip');
+      await ensurePronunciationLoaded(kind);
+      const range = bank.map && bank.map[item.k];
+      if (!range || !bank.buffer || !pronState.ctx) throw new Error('Missing clip');
       if (pronState.ctx.state === 'suspended') await pronState.ctx.resume();
       const [startSec, endSec] = range;
       const dur = Math.max(0.15, endSec - startSec);
       const src = pronState.ctx.createBufferSource();
-      src.buffer = pronState.buffer;
+      src.buffer = bank.buffer;
       src.connect(pronState.ctx.destination);
       pronState.activeSource = src;
-      flashPronounceBtn.classList.remove('loading');
-      flashPronounceBtn.classList.add('playing');
+      btn.classList.remove('loading');
+      btn.classList.add('playing');
       src.onended = () => {
         if (pronState.activeSource === src) {
           pronState.activeSource = null;
-          flashPronounceBtn.classList.remove('playing');
+          btn.classList.remove('playing');
         }
       };
       src.start(0, startSec, dur);
       pronState.activeTimer = setTimeout(() => {
         if (pronState.activeSource === src) {
           pronState.activeSource = null;
-          flashPronounceBtn.classList.remove('playing');
+          btn.classList.remove('playing');
         }
       }, Math.ceil(dur * 1000) + 180);
     } catch (_) {
-      flashPronounceBtn.classList.remove('loading');
-      // Graceful offline fallback using browser speech synthesis
+      btn.classList.remove('loading');
       if (typeof window.speechSynthesis !== 'undefined') {
-        const spoken = FALLBACK_PHONETIC[item.k] || item.n;
+        const spoken = (kind === 'capital') ? item.p : (FALLBACK_PHONETIC[item.k] || item.n);
         const utt = new SpeechSynthesisUtterance(spoken);
         utt.lang = 'en-GB';
         utt.rate = 0.92;
-        flashPronounceBtn.classList.add('playing');
-        utt.onend = () => flashPronounceBtn.classList.remove('playing');
-        utt.onerror = () => flashPronounceBtn.classList.remove('playing');
+        btn.classList.add('playing');
+        utt.onend = () => btn.classList.remove('playing');
+        utt.onerror = () => btn.classList.remove('playing');
         window.speechSynthesis.speak(utt);
       }
     }
+  }
+
+  function playCountryPronunciation(item) {
+    return playFlashPronunciation(item, 'country');
+  }
+  function playCapitalPronunciation(item) {
+    return playFlashPronunciation(item, 'capital');
   }
 
   if (flashPronounceBtn) {
@@ -2179,6 +2190,13 @@
       e.stopPropagation();
       if (flashDeck.length === 0) return;
       playCountryPronunciation(flashDeck[flashIdx]);
+    });
+  }
+  if (flashCapPronounceBtn) {
+    flashCapPronounceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (flashDeck.length === 0) return;
+      playCapitalPronunciation(flashDeck[flashIdx]);
     });
   }
 
@@ -2217,9 +2235,11 @@
       flashBackCap.textContent = '—';
       flashBackMeta.textContent = '';
       if (flashPronounceBtn) flashPronounceBtn.classList.add('hidden');
+      if (flashCapPronounceBtn) flashCapPronounceBtn.classList.add('hidden');
       return;
     }
     if (flashPronounceBtn) flashPronounceBtn.classList.remove('hidden');
+    if (flashCapPronounceBtn) flashCapPronounceBtn.classList.remove('hidden');
     flashBackFlag.innerHTML = '<img' + (it.k === '524' ? ' class="flag-nonrect"' : '') + ' src="' + it.f + '" alt="' + it.n + '">';
     flashBackName.textContent = it.n;
     flashBackCap.textContent = it.p;
@@ -4483,6 +4503,9 @@
     } else if ((e.key === 'p' || e.key === 'P') && flashCard.classList.contains('flipped') && flashDeck.length > 0) {
       e.preventDefault();
       playCountryPronunciation(flashDeck[flashIdx]);
+    } else if ((e.key === 'c' || e.key === 'C') && flashMode === 'flags' && flashCard.classList.contains('flipped') && flashDeck.length > 0) {
+      e.preventDefault();
+      playCapitalPronunciation(flashDeck[flashIdx]);
     }
   });
 

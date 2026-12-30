@@ -1394,6 +1394,25 @@
     max-width: 100%;
     flex-wrap: wrap;
   }
+  .flash-cap-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .flash-pronounce-btn.flash-pronounce-sm {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  .flash-pronounce-btn.flash-pronounce-sm svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .flash-pronounce-btn {
     width: 34px;
     height: 34px;

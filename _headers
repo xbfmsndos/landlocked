@@ -21,3 +21,9 @@
 
 /pronunciations-orus.json
   Cache-Control: public, max-age=31536000, immutable
+
+/capitals-orus.mp3
+  Cache-Control: public, max-age=31536000, immutable
+
+/capitals-orus.json
+  Cache-Control: public, max-age=31536000, immutable
