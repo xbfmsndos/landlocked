@@ -2940,9 +2940,10 @@
   }
   @media (max-width: 640px) {
     .home-view {
-      padding: 20px 12px 92px;
+      min-height: 100dvh;
+      padding: 84px 12px 24px;
       justify-content: center;
-      gap: 14px;
+      gap: 16px;
     }
     .home-brand-hero {
       gap: 6px;
@@ -3993,5 +3994,18 @@
     gap: 10px;
   }
   body.kb-open #headerInfoBtn {
+    display: none;
+  }
+
+  /* V51: Google Identity Services button wrapper */
+  .google-gsi-wrap {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+  .google-gsi-wrap.hidden {
     display: none;
   }

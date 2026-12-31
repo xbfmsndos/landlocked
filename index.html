@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Landlocked | The Ultimate Geography Game</title>
 <meta name="description" content="Landlocked — the ultimate geography game. Play Daily Challenge, Country Blitz, Pin It, Flag Quiz, Capital Quiz, Outline Quiz, and explore a 3D Mastery Globe.">
-<link rel="canonical" href="https://landlocked-game.pages.dev/">
+<link rel="canonical" href="https://playlandlocked.com/">
 <meta name="theme-color" content="#0a1428">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Landlocked">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://landlocked-game.pages.dev/">
+<meta property="og:url" content="https://playlandlocked.com/">
 <meta property="og:title" content="Landlocked | The Ultimate Geography Game">
 <meta property="og:description" content="Daily Challenge, Country Blitz, Pin It, Flags, Capitals, Outlines, and a 3D Mastery Globe.">
-<meta property="og:image" content="https://landlocked-game.pages.dev/og-preview.jpg">
+<meta property="og:image" content="https://playlandlocked.com/og-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="https://landlocked-game.pages.dev/">
+<meta name="twitter:url" content="https://playlandlocked.com/">
 <meta name="twitter:title" content="Landlocked | The Ultimate Geography Game">
 <meta name="twitter:description" content="Daily Challenge, Country Blitz, Pin It, Flags, Capitals, Outlines, and a 3D Mastery Globe.">
-<meta name="twitter:image" content="https://landlocked-game.pages.dev/og-preview.jpg">
+<meta name="twitter:image" content="https://playlandlocked.com/og-preview.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@800&display=swap">
 <link rel="stylesheet" href="./styles.css">
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -763,6 +764,7 @@
 
     <!-- Signed Out: Sign In / Create Account -->
     <div id="authSignedOutView">
+      <div id="googleGsiWrap" class="google-gsi-wrap hidden"></div>
       <button type="button" class="google-auth-btn" id="googleSignInBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

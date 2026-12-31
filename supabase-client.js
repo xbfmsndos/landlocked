@@ -801,7 +801,83 @@
     if (tabYest) tabYest.addEventListener('click', () => { lbTab = 'yesterday'; loadFullLeaderboard(); });
     if (lbRefresh) lbRefresh.addEventListener('click', () => loadFullLeaderboard());
 
+    const GOOGLE_CLIENT_ID = '413271618044-0p31lj5ke7k4gkmgcbdnmknqvijl7v0b.apps.googleusercontent.com';
     const googleBtn = document.getElementById('googleSignInBtn');
+    const googleGsiWrap = document.getElementById('googleGsiWrap');
+    let gsiRawNonce = null;
+    let gsiInitialized = false;
+
+    async function buildGoogleNonce() {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      const raw = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      const hashed = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      return { raw, hashed };
+    }
+
+    async function handleGoogleCredential(response) {
+      if (!sb) { setAuthMessage('Cloud service is offline. Try again in a moment.', 'error'); return; }
+      if (!response || !response.credential) {
+        setAuthMessage('Google sign-in was cancelled.', 'error');
+        return;
+      }
+      setAuthMessage('Signing in with Google...', 'info');
+      const { error } = await sb.auth.signInWithIdToken({
+        provider: 'google',
+        token: response.credential,
+        nonce: gsiRawNonce || undefined
+      });
+      if (error) {
+        setAuthMessage(error.message || 'Could not complete Google sign-in.', 'error');
+        gsiInitialized = false;
+        initGoogleGsiButton();
+        return;
+      }
+      setAuthMessage('Signed in!', 'success');
+      gsiInitialized = false;
+      setTimeout(() => {
+        const m = document.getElementById('authModal');
+        if (m) m.classList.remove('open');
+      }, 450);
+    }
+
+    async function initGoogleGsiButton(attempt = 0) {
+      if (gsiInitialized || !googleGsiWrap) return;
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        if (attempt < 20) setTimeout(() => initGoogleGsiButton(attempt + 1), 300);
+        return;
+      }
+      try {
+        const { raw, hashed } = await buildGoogleNonce();
+        gsiRawNonce = raw;
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          nonce: hashed,
+          ux_mode: 'popup',
+          itp_support: true
+        });
+        googleGsiWrap.innerHTML = '';
+        const btnWidth = Math.min(340, Math.max(240, (googleGsiWrap.parentElement?.clientWidth || 320)));
+        window.google.accounts.id.renderButton(googleGsiWrap, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          width: btnWidth
+        });
+        googleGsiWrap.classList.remove('hidden');
+        if (googleBtn) googleBtn.classList.add('hidden');
+        gsiInitialized = true;
+      } catch (e) {
+        // Fallback button remains visible
+      }
+    }
+
+    initGoogleGsiButton();
+
     if (googleBtn) {
       googleBtn.addEventListener('click', async () => {
         if (!sb) { setAuthMessage('Cloud service is offline. Try again in a moment.', 'error'); return; }

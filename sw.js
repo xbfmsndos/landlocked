@@ -1,4 +1,4 @@
-const CACHE_NAME = 'landlocked-v50';
+const CACHE_NAME = 'landlocked-v51';
 const ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('supabase.co')) return;
+  if (event.request.url.includes('supabase.co') || event.request.url.includes('accounts.google.com')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
