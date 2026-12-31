@@ -4790,7 +4790,7 @@
       '<div class="cf-focus-name-row">' +
         '<div class="cf-focus-name">' + cur.name + '</div>' +
         '<button type="button" class="mode-info-btn" id="homeCfInfoBtn" title="How to play ' + cur.name + '" aria-label="How to play ' + cur.name + '">' +
-          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11.5" x2="12" y2="16"></line><circle cx="12" cy="8" r="1.2" fill="currentColor" stroke="none"></circle></svg>' +
         '</button>' +
       '</div>' +
       '<div class="cf-focus-best">' + bestHtml + '</div>' +

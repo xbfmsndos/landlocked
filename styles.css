@@ -3891,9 +3891,10 @@
     justify-content: center;
     gap: 8px;
   }
-  .mode-info-btn {
+  button.mode-info-btn {
     width: 24px;
     height: 24px;
+    box-sizing: border-box;
     border-radius: 999px;
     border: 1px solid rgba(148, 163, 184, 0.34);
     background: rgba(15, 23, 42, 0.45);
@@ -3903,8 +3904,16 @@
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    gap: 0;
+    line-height: 0;
     flex-shrink: 0;
     transition: transform 0.14s ease, color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  button.mode-info-btn svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
   }
   .mode-info-btn:hover {
     color: #38bdf8;
