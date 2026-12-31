@@ -628,6 +628,7 @@
     stopAllTimers();
     app.view = 'home';
     appHeader.classList.add('home-mode');
+    if (headerInfoBtn) headerInfoBtn.title = 'About Landlocked';
     hideAllViews();
     homeView.classList.remove('hidden');
     stopGlobeLoop();
@@ -654,6 +655,7 @@
     if (typeof stopMasteryGlobeLoop === 'function') stopMasteryGlobeLoop();
     app.view = mode;
     appHeader.classList.remove('home-mode');
+    if (headerInfoBtn && MODE_GUIDES[mode]) headerInfoBtn.title = 'How to play ' + MODE_GUIDES[mode].title;
     hideAllViews();
     backHomeBtn.classList.remove('hidden');
     brandIcon.classList.add('hidden');
@@ -4785,12 +4787,22 @@
       if (cacheEl) bestHtml = cacheEl.innerHTML;
     }
     infoEl.innerHTML =
-      '<div class="cf-focus-name">' + cur.name + '</div>' +
+      '<div class="cf-focus-name-row">' +
+        '<div class="cf-focus-name">' + cur.name + '</div>' +
+        '<button type="button" class="mode-info-btn" id="homeCfInfoBtn" title="How to play ' + cur.name + '" aria-label="How to play ' + cur.name + '">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>' +
+        '</button>' +
+      '</div>' +
       '<div class="cf-focus-best">' + bestHtml + '</div>' +
       '<div class="cf-focus-desc">' + cur.desc + '</div>' +
       '<button type="button" class="cf-play-cta" id="homeCfPlayBtn">' + cur.cta + ' ' + cur.name + ' &#8594;</button>';
     const playBtn = document.getElementById('homeCfPlayBtn');
     if (playBtn) playBtn.addEventListener('click', () => openGame(cur.id));
+    const modeInfoTrigger = document.getElementById('homeCfInfoBtn');
+    if (modeInfoTrigger) modeInfoTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openModeInfoModal(cur.id, true);
+    });
 
     dotsEl.querySelectorAll('.cf-dot').forEach((d, i) => {
       d.classList.toggle('active', i === index);
@@ -4894,6 +4906,248 @@
 
   // Init
   initTheme();
+
+  // ===== V48: PER-MODE INFO POPUPS & ABOUT LANDLOCKED MODAL =====
+  const MODE_GUIDES = {
+    daily: {
+      title: 'Daily Challenge',
+      subtitle: '10-Question Global Mix',
+      cta: 'Play Daily Challenge',
+      summary: 'A fresh 10-question geography mix every day, shared by all players worldwide.',
+      works: [
+        'Every run follows the same 10-question order: 3 Flag questions, 3 Capital questions, 2 Outline questions, and 2 Pin It map questions.',
+        'Everyone gets the exact same 10 countries on that date, and a new challenge unlocks at midnight.',
+        'Your score out of 10 and total time are ranked on the Global Daily Leaderboard when signed in.'
+      ],
+      play: [
+        'Type the country or capital name for questions 1 to 8, then click the matching country on the world map for questions 9 and 10.',
+        'Play each day to build your daily streak and share your result card with friends.'
+      ]
+    },
+    map: {
+      title: 'Country Blitz',
+      subtitle: '195 UN Countries Map Speedrun',
+      cta: 'Play Country Blitz',
+      summary: 'Race the clock to name all 195 UN countries on a live interactive world map.',
+      works: [
+        'Type any country name in any order. Correct answers light up green on the map immediately.',
+        'Your timer starts on your first input and stops once all 195 countries are found or when you give up.',
+        'Completed runs post to the All-Time Country Blitz Leaderboard.'
+      ],
+      play: [
+        'Scroll or pinch to zoom into crowded regions like Europe, the Caribbean, or Oceania, and drag to pan.',
+        'Small island nations and microstates show helper dots as you zoom in. You can pause the timer anytime.'
+      ]
+    },
+    pinit: {
+      title: 'Pin It',
+      subtitle: 'Locate Countries on the Map',
+      cta: 'Play Pin It',
+      summary: 'You are given a country name and must find and click it on the world map.',
+      works: [
+        'Filter by continent or play the full 195 UN Countries pool (full-world runs qualify for the All-Time Leaderboard).',
+        'Your accuracy and consecutive first-try streaks are tracked throughout the round.',
+        'Use Skip or Reveal if you get stuck to highlight where the country sits on the map.'
+      ],
+      play: [
+        'Zoom with the scroll wheel or pinch gesture, drag to pan, and click directly on the matching country.',
+        'Watch for microstate dots on smaller nations so you can tap them accurately.'
+      ]
+    },
+    flag: {
+      title: 'Flag Quiz',
+      subtitle: 'National & Territory Flags',
+      cta: 'Play Flag Quiz',
+      summary: 'Identify countries and territories from their national flags.',
+      works: [
+        'Filter by continent or switch between Countries (195) and All Countries & Territories (245).',
+        'Full 195-country timed runs qualify for the All-Time Flag Quiz Leaderboard.',
+        'Your answers feed directly into your 3D Mastery Map.'
+      ],
+      play: [
+        'Type the country name in the box. Correct answers advance automatically.',
+        'Use Hint or Skip if a flag stumps you, or create a Challenge Link to race a friend on the exact same deck.'
+      ]
+    },
+    capital: {
+      title: 'Capital Quiz',
+      subtitle: 'World Capital Cities',
+      cta: 'Play Capital Quiz',
+      summary: 'Name the capital city for each country or territory shown.',
+      works: [
+        'Practice by continent or take on the full 195 UN Countries or 245 All Entries deck.',
+        'Full 195-country runs count toward the All-Time Capital Quiz Leaderboard.',
+        'Common alternate spellings and unaccented letters are accepted automatically.'
+      ],
+      play: [
+        'Look at the country name and flag, then type its capital city.',
+        'Build streaks for consecutive correct answers, or share a Challenge Link to compete head-to-head.'
+      ]
+    },
+    outline: {
+      title: 'Outline Quiz',
+      subtitle: 'Identify Countries by Shape',
+      cta: 'Play Outline Quiz',
+      summary: 'Recognize countries and territories from their silhouette alone.',
+      works: [
+        'Each round displays an isolated country shape without borders or neighboring labels.',
+        'Filter by region or play the full 195-country deck to rank on the All-Time Outline Quiz Leaderboard.',
+        'You can review tricky shapes anytime in Outline Flashcards.'
+      ],
+      play: [
+        'Type the country name that matches the silhouette shown.',
+        'If you need a clue, tap Context Map or Hint to reveal its regional surroundings before answering.'
+      ]
+    },
+    directory: {
+      title: 'Countries List',
+      subtitle: 'Searchable Reference Table',
+      cta: 'Open Countries List',
+      summary: 'A fast, searchable offline reference of all 245 countries and territories.',
+      works: [
+        'Browse every flag, country name, capital city, and continent in one clean table.',
+        'Switch between 195 UN Countries and All 245 entries including territories.'
+      ],
+      play: [
+        'Tap a continent pill or type in the search bar to look up any country or capital instantly.'
+      ]
+    },
+    flashcards: {
+      title: 'Flag Flashcards',
+      subtitle: 'Flags, Capitals & Audio',
+      cta: 'Open Flag Flashcards',
+      summary: 'Flip-style study cards for learning flags, country names, capitals, and pronunciations.',
+      works: [
+        'The front shows a flag. Flipping reveals the country name, capital city, and region.',
+        'Tap the speaker icon beside the country name or capital to hear clear British English pronunciation.'
+      ],
+      play: [
+        'Tap the card (or press Space) to flip, use left and right arrows to move through the deck, and click Shuffle to mix the order.',
+        'Press P on a flipped card to hear the country name, or C to hear the capital.'
+      ]
+    },
+    outlineFlashcards: {
+      title: 'Outline Flashcards',
+      subtitle: 'Country Shapes & Flags',
+      cta: 'Open Outline Flashcards',
+      summary: 'Flip-style study cards for learning country silhouettes alongside their flags and names.',
+      works: [
+        'The front shows a country outline. Flipping reveals its flag, country name, region, and audio pronunciation.',
+        'Filter by continent or switch between 195 Countries and All 245 entries.'
+      ],
+      play: [
+        'Tap the card (or press Space) to flip, use left and right arrows to step through, and tap the speaker icon (or press P) to hear the name.'
+      ]
+    },
+    globe: {
+      title: '3D Globe',
+      subtitle: 'Interactive World Explorer',
+      cta: 'Open 3D Globe',
+      summary: 'An interactive offline 3D Earth you can spin, zoom, and explore freely.',
+      works: [
+        'Every country and territory can be clicked directly on the 3D globe.',
+        'Selecting a place shows its flag, capital, and continent in the side panel.'
+      ],
+      play: [
+        'Drag to rotate, scroll or pinch to zoom, use the search bar to spin straight to any country, or toggle auto-spin.'
+      ]
+    },
+    mastery: {
+      title: 'Mastery Map',
+      subtitle: 'Personal Progress in 3D',
+      cta: 'Open Mastery Map',
+      summary: 'Track your personal geography mastery across the entire world in 3D.',
+      works: [
+        'As you play quizzes, countries color-code on your 3D globe based on your accuracy across modes.',
+        'Sign in to sync your mastery history and personal bests across all your devices.'
+      ],
+      play: [
+        'Rotate the globe and click any country to inspect your hit rate and spot weak regions to practice next.'
+      ]
+    }
+  };
+
+  let activeInfoModalMode = null;
+  const modeInfoModal = document.getElementById('modeInfoModal');
+  const aboutModal = document.getElementById('aboutModal');
+  const headerInfoBtn = document.getElementById('headerInfoBtn');
+
+  function openModeInfoModal(modeId, showLaunchBtn) {
+    const guide = MODE_GUIDES[modeId];
+    if (!guide || !modeInfoModal) return;
+    activeInfoModalMode = modeId;
+    document.getElementById('modeInfoTitle').textContent = guide.title;
+    document.getElementById('modeInfoSubtitle').textContent = guide.subtitle;
+    document.getElementById('modeInfoSummary').textContent = guide.summary;
+    document.getElementById('modeInfoWorksList').innerHTML = guide.works.map(t => '<li>' + t + '</li>').join('');
+    document.getElementById('modeInfoPlayList').innerHTML = guide.play.map(t => '<li>' + t + '</li>').join('');
+    const launchBtn = document.getElementById('modeInfoLaunchBtn');
+    if (launchBtn) {
+      launchBtn.textContent = guide.cta;
+      launchBtn.classList.toggle('hidden', !showLaunchBtn);
+    }
+    modeInfoModal.classList.add('visible');
+  }
+
+  function closeModeInfoModal() {
+    if (modeInfoModal) modeInfoModal.classList.remove('visible');
+  }
+
+  function openAboutModal() {
+    if (aboutModal) aboutModal.classList.add('visible');
+  }
+
+  function closeAboutModal() {
+    if (aboutModal) aboutModal.classList.remove('visible');
+  }
+
+  if (headerInfoBtn) {
+    headerInfoBtn.addEventListener('click', () => {
+      if (app.view && app.view !== 'home' && MODE_GUIDES[app.view]) {
+        openModeInfoModal(app.view, false);
+      } else {
+        openAboutModal();
+      }
+    });
+  }
+  const homeAboutBtn = document.getElementById('homeAboutBtn');
+  if (homeAboutBtn) homeAboutBtn.addEventListener('click', openAboutModal);
+
+  const closeModeInfoBtn = document.getElementById('closeModeInfoBtn');
+  const modeInfoDoneBtn = document.getElementById('modeInfoDoneBtn');
+  const modeInfoLaunchBtn = document.getElementById('modeInfoLaunchBtn');
+  if (closeModeInfoBtn) closeModeInfoBtn.addEventListener('click', closeModeInfoModal);
+  if (modeInfoDoneBtn) modeInfoDoneBtn.addEventListener('click', closeModeInfoModal);
+  if (modeInfoLaunchBtn) modeInfoLaunchBtn.addEventListener('click', () => {
+    const target = activeInfoModalMode;
+    closeModeInfoModal();
+    if (target) openGame(target);
+  });
+  if (modeInfoModal) modeInfoModal.addEventListener('click', (e) => {
+    if (e.target === modeInfoModal) closeModeInfoModal();
+  });
+
+  const closeAboutModalBtn = document.getElementById('closeAboutModalBtn');
+  const aboutDoneBtn = document.getElementById('aboutDoneBtn');
+  const aboutOpenBugBtn = document.getElementById('aboutOpenBugBtn');
+  if (closeAboutModalBtn) closeAboutModalBtn.addEventListener('click', closeAboutModal);
+  if (aboutDoneBtn) aboutDoneBtn.addEventListener('click', closeAboutModal);
+  if (aboutOpenBugBtn) aboutOpenBugBtn.addEventListener('click', () => {
+    closeAboutModal();
+    const bugBtn = document.getElementById('bugReportBtn');
+    if (bugBtn) bugBtn.click();
+  });
+  if (aboutModal) aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) closeAboutModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModeInfoModal();
+      closeAboutModal();
+    }
+  });
+
   initHomeCarousel();
   loadBests();
   loadMastery();

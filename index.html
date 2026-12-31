@@ -77,6 +77,9 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
       <span id="accountBtnLabel">Sign In</span>
     </button>
+    <button id="headerInfoBtn" class="icon-btn" title="About Landlocked" aria-label="Info and how to play">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+    </button>
     <button id="bugReportBtn" class="icon-btn" title="Report a bug" aria-label="Report a bug">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88"></path><path d="M14.12 3.88 16 2"></path><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path><path d="M12 20v-9"></path><path d="M6.53 9C4.6 8.8 3 7.1 3 5"></path><path d="M6 13H2"></path><path d="M3 21c0-2.1 1.7-3.9 3.8-4"></path><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"></path><path d="M22 13h-4"></path><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"></path></svg>
     </button>
@@ -113,6 +116,12 @@
 
   <div class="cf-focus-info" id="homeCfInfo"></div>
   <div class="cf-dots" id="homeCfDots"></div>
+  <div class="home-footer-links">
+    <button type="button" class="home-about-link" id="homeAboutBtn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+      <span>About Landlocked</span>
+    </button>
+  </div>
 
   <!-- Hidden live-score cache elements so existing best-score updaters stay intact -->
   <div class="hidden" aria-hidden="true">
@@ -906,6 +915,69 @@
       </label>
       <button type="submit" class="primary auth-submit-btn" id="bugSubmitBtn">Send Report</button>
     </form>
+  </div>
+</div>
+
+
+<!-- Mode Info / How to Play Modal -->
+<div class="modal-backdrop" id="modeInfoModal">
+  <div class="modal-card info-modal-card">
+    <div class="modal-top-bar">
+      <div>
+        <h2 id="modeInfoTitle">How to Play</h2>
+        <div class="daily-lb-sub" id="modeInfoSubtitle">Game Guide</div>
+      </div>
+      <button type="button" class="icon-btn modal-x-btn" id="closeModeInfoBtn" aria-label="Close">&times;</button>
+    </div>
+    <p class="info-modal-summary" id="modeInfoSummary"></p>
+    <div class="info-modal-section">
+      <h3>How It Works</h3>
+      <ul class="info-modal-list" id="modeInfoWorksList"></ul>
+    </div>
+    <div class="info-modal-section">
+      <h3>How to Play</h3>
+      <ul class="info-modal-list" id="modeInfoPlayList"></ul>
+    </div>
+    <div class="info-modal-actions">
+      <button type="button" class="primary" id="modeInfoLaunchBtn">Play Now</button>
+      <button type="button" id="modeInfoDoneBtn">Got It</button>
+    </div>
+  </div>
+</div>
+
+<!-- About Landlocked Modal (static HTML for fast reading and search indexing) -->
+<div class="modal-backdrop" id="aboutModal">
+  <div class="modal-card info-modal-card">
+    <div class="modal-top-bar">
+      <div>
+        <h2>About Landlocked</h2>
+        <div class="daily-lb-sub">The Ultimate Geography Game</div>
+      </div>
+      <button type="button" class="icon-btn modal-x-btn" id="closeAboutModalBtn" aria-label="Close">&times;</button>
+    </div>
+    <p class="info-modal-summary">
+      Landlocked is a free browser geography game built for testing your world knowledge and learning countries, flags, capitals, and outlines at your own pace.
+    </p>
+    <div class="info-modal-section">
+      <h3>Game Modes</h3>
+      <ul class="info-modal-list">
+        <li><strong>Daily Challenge:</strong> A shared 10-question daily mix of Flags, Capitals, Outlines, and Pin It with a global daily leaderboard.</li>
+        <li><strong>Country Blitz &amp; Pin It:</strong> Race the clock to name all 195 UN countries on the map, or locate each prompted country directly on the globe.</li>
+        <li><strong>Flag, Capital &amp; Outline Quizzes:</strong> Practice by continent or challenge yourself across all 195 countries and 245 territories.</li>
+      </ul>
+    </div>
+    <div class="info-modal-section">
+      <h3>Learn Tools &amp; Accounts</h3>
+      <ul class="info-modal-list">
+        <li><strong>Flag &amp; Outline Flashcards:</strong> 3D flip study decks with British English audio pronunciations for all 245 countries and capitals.</li>
+        <li><strong>Interactive 3D Globe &amp; Mastery Map:</strong> Explore every country in 3D and track your personal accuracy across the world.</li>
+        <li><strong>Optional Cloud Sync:</strong> Play anytime as a guest, or sign in with Google or email to sync your stats across devices and post scores to the Global Leaderboards.</li>
+      </ul>
+    </div>
+    <div class="info-modal-actions">
+      <button type="button" id="aboutOpenBugBtn">Send Feedback</button>
+      <button type="button" class="primary" id="aboutDoneBtn">Close</button>
+    </div>
   </div>
 </div>
 

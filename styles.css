@@ -3883,3 +3883,106 @@
   .lb-flag .user-flag-img {
     height: 14px;
   }
+
+  /* Mode Info Button, Home About Link & Info/About Modals */
+  .cf-focus-name-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .mode-info-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    background: rgba(15, 23, 42, 0.45);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .mode-info-btn:hover {
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.65);
+    background: rgba(56, 189, 248, 0.14);
+    transform: translateY(-1px);
+  }
+  .mode-info-btn:active {
+    transform: scale(0.94);
+  }
+  .home-footer-links {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 3;
+  }
+  .home-about-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.35);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .home-about-link:hover {
+    color: var(--ink);
+    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.1);
+  }
+  .info-modal-card {
+    max-width: 470px;
+    width: min(470px, 92vw);
+    text-align: left;
+  }
+  .info-modal-summary {
+    margin: 2px 0 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .info-modal-section {
+    margin-bottom: 13px;
+  }
+  .info-modal-section h3 {
+    margin: 0 0 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #38bdf8;
+  }
+  .info-modal-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    color: var(--muted);
+  }
+  .info-modal-list strong {
+    color: var(--ink);
+  }
+  .info-modal-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  body.kb-open #headerInfoBtn {
+    display: none;
+  }
