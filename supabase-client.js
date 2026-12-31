@@ -21,6 +21,21 @@
     capitals_195: 'Capital Quiz (195 UN)',
     outlines_195: 'Outline Quiz (195 UN)'
   };
+  // Maps local app.bests keys (bestKeyFor) to Supabase mode_scores.mode_key
+  const LOCAL_TO_ALLTIME_MODE = {
+    map: 'map',
+    pinit_countries: 'pinit_195',
+    flag_countries: 'flags_195',
+    capital_countries: 'capitals_195',
+    outline_countries: 'outlines_195',
+    pinit_195: 'pinit_195',
+    flags_195: 'flags_195',
+    capitals_195: 'capitals_195',
+    outlines_195: 'outlines_195'
+  };
+  function resolveAllTimeModeKey(rawKey) {
+    return LOCAL_TO_ALLTIME_MODE[rawKey] || null;
+  }
   let syncTimer = null;
   let isSyncing = false;
   let latestDailyResult = null;
@@ -429,9 +444,10 @@
     return false;
   }
 
-  async function submitModeBest(modeKey, score, total, timeMs, silent) {
+  async function submitModeBest(rawModeKey, score, total, timeMs, silent) {
     if (!sb || !currentUser || !currentProfile) return;
-    if (!ALLTIME_MODES[modeKey]) return;
+    const modeKey = resolveAllTimeModeKey(rawModeKey);
+    if (!modeKey || !ALLTIME_MODES[modeKey]) return;
     const sc = Math.max(0, Math.min(195, Math.round(Number(score) || 0)));
     const tot = Math.round(Number(total) || 195);
     const ms = Math.round(Number(timeMs) || 0);
@@ -476,14 +492,14 @@
     if (!sb || !currentUser || !currentProfile || !window.LANDLOCKED_BRIDGE) return;
     const prog = window.LANDLOCKED_BRIDGE.getLocalProgress();
     const bests = (prog && prog.bests) || {};
-    const keys = Object.keys(ALLTIME_MODES);
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      const rec = bests[k];
+    const localKeys = Object.keys(LOCAL_TO_ALLTIME_MODE);
+    for (let i = 0; i < localKeys.length; i++) {
+      const lk = localKeys[i];
+      const rec = bests[lk];
       if (!rec) continue;
       const tot = rec.total || 195;
       if (tot === 195 && rec.score > 0 && rec.timeMs >= 1000) {
-        await submitModeBest(k, rec.score, 195, rec.timeMs, true);
+        await submitModeBest(lk, rec.score, 195, rec.timeMs, true);
       }
     }
   }
@@ -724,6 +740,7 @@
     }
     if (currentProfile) {
       await syncProgressWithCloud(false);
+      await syncAllLocalModeBestsToCloud();
       // If user already completed today's Daily Challenge locally, post it!
       if (window.LANDLOCKED_BRIDGE) {
         const prog = window.LANDLOCKED_BRIDGE.getLocalProgress();
